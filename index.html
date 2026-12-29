@@ -1,22 +1,973 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoperasiKu Web — Panel Admin, Ketua & Anggota</title>
+  <style>
+    :root {
+      --primary: #1B4332;
+      --secondary: #2D6A4F;
+      --accent: #D8F3DC;
+      --bg: #F5F7F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --danger: #D32F2F;
+      --warning: #E65100;
+      --info: #1565C0;
+      --border: #E5E7EB;
+    }
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCuG52d2N6RYs651wkS3Iks4KmYuQyF8AQ",
-  authDomain: "koperasiku-5ca57.firebaseapp.com",
-  databaseURL: "https://koperasiku-5ca57-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "koperasiku-5ca57",
-  storageBucket: "koperasiku-5ca57.firebasestorage.app",
-  messagingSenderId: "533523636524",
-  appId: "1:533523636524:web:494392164f76d28cbc0c89",
-  measurementId: "G-Y8BZT2X9MG"
-};
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+    /* AUTH SCREEN */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px 26px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .auth-logo {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 24px; margin: 0 auto 12px;
+    }
+    .auth-card h1 { text-align: center; color: var(--primary); font-size: 26px; }
+    .auth-card p.sub { text-align: center; color: var(--muted); font-size: 13px; margin: 4px 0 22px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid #D1D5DB; border-radius: 10px;
+      font-size: 14px; outline: none; background: #fff;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(45,106,79,0.12);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 11px 16px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--secondary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--accent); color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+
+    /* HEADER */
+    .topbar {
+      background: var(--primary); color: #fff; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .topbar-title h2 { font-size: 18px; }
+    .topbar-title span { font-size: 12px; color: var(--accent); }
+
+    /* CONTAINER & NAV */
+    .container { max-width: 1120px; margin: 0 auto; padding: 18px 16px 80px; }
+    .nav-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+      background: #fff; padding: 8px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .tab-btn {
+      flex: 1; min-width: 110px; padding: 10px 12px; border: none; border-radius: 8px;
+      background: transparent; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    /* CARDS */
+    .hero-card {
+      background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);
+      color: #fff; border-radius: 16px; padding: 22px; margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(27,67,50,0.2);
+    }
+    .hero-card .label { font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: #B7E4C7; font-weight: 700; }
+    .hero-card .big-val { font-size: 32px; font-weight: 800; margin: 6px 0 16px; }
+    .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .hero-sub { background: rgba(255,255,255,0.1); padding: 10px 12px; border-radius: 10px; }
+    .hero-sub small { display: block; font-size: 11px; color: var(--accent); }
+    .hero-sub strong { font-size: 16px; }
+
+    .section-title { font-size: 12px; font-weight: 800; color: var(--primary); letter-spacing: 0.4px; margin: 18px 0 10px; text-transform: uppercase; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+
+    .stat-card {
+      background: #fff; border-radius: 12px; padding: 14px; border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .stat-card.warn { background: #FFF8E1; border-color: #FFE082; }
+    .stat-card.info { background: #E3F2FD; border-color: #90CAF9; }
+    .stat-card.danger { background: #FFEBEE; border-color: #EF9A9A; }
+    .stat-card .s-label { font-size: 12px; font-weight: 700; color: var(--secondary); }
+    .stat-card.warn .s-label { color: var(--warning); }
+    .stat-card.info .s-label { color: var(--info); }
+    .stat-card.danger .s-label { color: var(--danger); }
+    .stat-card .s-val { font-size: 20px; font-weight: 800; margin: 4px 0; color: var(--primary); }
+    .stat-card.warn .s-val { color: #BF360C; }
+    .stat-card.info .s-val { color: #0D47A1; }
+    .stat-card.danger .s-val { color: #B71C1C; }
+    .stat-card .s-count { font-size: 11px; color: var(--muted); }
+
+    .card {
+      background: #fff; border-radius: 12px; padding: 16px; border: 1px solid var(--border);
+      margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--accent); color: var(--primary);
+    }
+    .badge.pending { background: #FFF3E0; color: #E65100; }
+    .badge.danger { background: #FFEBEE; color: #C62828; }
+    .badge.ok { background: #E8F5E9; color: #2E7D32; }
+
+    .progress-bg { width: 100%; height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: var(--secondary); border-radius: 99px; }
+
+    .actions-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .empty-state { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; background: #fff; border-radius: 12px; border: 1px dashed #D1D5DB; }
+
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1B4332; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 999; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+
+    @media print {
+      .topbar, .nav-tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HALAMAN LOGIN -->
+  <div id="loginView" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">K</div>
+      <h1>KoperasiKu</h1>
+      <p class="sub">1 Aplikasi Web: Admin, Ketua &amp; Anggota</p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="admin@koperasi.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Masukkan password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" id="btnLoginSubmit">MASUK KE DASHBOARD</button>
+      </form>
+      <p style="text-align:center; font-size:11px; color:#6B7280; margin-top:16px;">
+        Sinkronisasi Real-Time dengan Aplikasi Android <b>com.koperasiku.app</b>
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. APLIKASI UTAMA -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="topbarHeading">Panel Admin KoperasiKu</h2>
+        <span id="topbarSub">Memuat pengguna...</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-soft btn-sm no-print" onclick="window.print()">🖨️ Cetak / PDF</button>
+        <button class="btn btn-danger btn-sm" id="btnLogout">Keluar</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- NAVIGASI ROLE: ADMIN / KETUA -->
+      <div id="navAdmin" class="nav-tabs hidden">
+        <button class="tab-btn active" data-tab="tabKas">💰 Kas &amp; Piutang</button>
+        <button class="tab-btn" data-tab="tabSetujui">✅ Persetujuan (<span id="badgePendingTotal">0</span>)</button>
+        <button class="tab-btn" data-tab="tabAnggota">👥 Anggota</button>
+        <button class="tab-btn" data-tab="tabBerita">📢 Berita</button>
+      </div>
+
+      <!-- NAVIGASI ROLE: ANGGOTA -->
+      <div id="navAnggota" class="nav-tabs hidden">
+        <button class="tab-btn active" data-tab="tabAnggotaHome">🏠 Beranda</button>
+        <button class="tab-btn" data-tab="tabAnggotaBayar">💳 Ajukan Bayar</button>
+        <button class="tab-btn" data-tab="tabAnggotaPinjam">🧮 Simulasi &amp; Pinjam</button>
+        <button class="tab-btn" data-tab="tabAnggotaInfo">⭐ Rating &amp; Info</button>
+      </div>
+
+      <!-- TAB ADMIN 1: KAS & PIUTANG -->
+      <div id="tabKas" class="tab-pane hidden">
+        <div class="hero-card">
+          <div class="label">Total Kas &amp; Aset Koperasi</div>
+          <div class="big-val" id="admTotalAset">Rp 0</div>
+          <div class="hero-grid">
+            <div class="hero-sub"><small>Total Kas (Simpanan)</small><strong id="admTotalKas">Rp 0</strong></div>
+            <div class="hero-sub"><small>Piutang (Dana Dipinjam)</small><strong id="admTotalPiutang">Rp 0</strong></div>
+            <div class="hero-sub"><small>Anggota Aktif</small><strong id="admJmlAnggota">0 Orang</strong></div>
+          </div>
+        </div>
+
+        <div class="section-title">Status Piutang &amp; Penagihan (Real-Time)</div>
+        <div class="grid-4">
+          <div class="stat-card">
+            <div class="s-label">Piutang Berjalan</div>
+            <div class="s-val" id="valBerjalan">Rp 0</div>
+            <div class="s-count" id="cntBerjalan">0 Anggota</div>
+          </div>
+          <div class="stat-card warn">
+            <div class="s-label">Jatuh Tempo (≤ 7 Hari)</div>
+            <div class="s-val" id="valJatuhTempo">Rp 0</div>
+            <div class="s-count" id="cntJatuhTempo">0 Anggota</div>
+          </div>
+          <div class="stat-card info">
+            <div class="s-label">Belum Tertagih</div>
+            <div class="s-val" id="valBelumTertagih">Rp 0</div>
+            <div class="s-count" id="cntBelumTertagih">0 Anggota</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="s-label">Melewati Batas (Overdue)</div>
+            <div class="s-val" id="valOverdue">Rp 0</div>
+            <div class="s-count" id="cntOverdue">0 Anggota</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-title" style="margin-top:0;">+ Input Setoran / Angsuran Manual</div>
+            <form id="formInputSetoran">
+              <div class="form-group">
+                <label>Pilih Anggota</label>
+                <select id="selAnggotaSetor" required></select>
+              </div>
+              <div class="form-group">
+                <label>Jenis Pembayaran</label>
+                <select id="selJenisSetor">
+                  <option value="simpanan_pokok">Iuran Pokok</option>
+                  <option value="simpanan_wajib">Iuran Wajib</option>
+                  <option value="simpanan_sukarela">Iuran Sukarela</option>
+                  <option value="angsuran">Pembayaran Angsuran</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nominal (Rp)</label>
+                <input type="number" id="inpNominalSetor" placeholder="Contoh: 100000" min="1000" required />
+              </div>
+              <div class="form-group">
+                <label>Catatan</label>
+                <input type="text" id="inpCatatanSetor" placeholder="Contoh: Setoran Desember 2026" />
+              </div>
+              <button type="submit" class="btn btn-primary">Simpan Setoran ke Firebase</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="section-title" style="margin-top:0;">Riwayat Penginputan Admin Terbaru</div>
+            <div id="listRiwayatAdmin" style="max-height: 360px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB ADMIN/KETUA 2: PERSETUJUAN -->
+      <div id="tabSetujui" class="tab-pane hidden">
+        <div class="section-title">Antrean &amp; Persetujuan Pinjaman (2 Tahap: Admin &amp; Ketua)</div>
+        <div id="listPinjamanPending"></div>
+
+        <div class="section-title">Persetujuan Pembayaran Iuran &amp; Angsuran (Bukti Foto)</div>
+        <div id="listPembayaranPending"></div>
+      </div>
+
+      <!-- TAB ADMIN 3: ANGGOTA -->
+      <div id="tabAnggota" class="tab-pane hidden">
+        <div class="section-title">Persetujuan Pendaftar Anggota Baru</div>
+        <div id="listAnggotaBaru"></div>
+
+        <div class="section-title">Daftar Anggota Aktif, Rating &amp; Pinjaman</div>
+        <div id="listAnggotaAktif" class="grid-2"></div>
+      </div>
+
+      <!-- TAB ADMIN 4: BERITA -->
+      <div id="tabBerita" class="tab-pane hidden">
+        <div class="card" style="max-width: 640px;">
+          <div class="section-title" style="margin-top:0;">Publikasikan Pengumuman / Berita</div>
+          <form id="formBerita">
+            <div class="form-group">
+              <label>Judul Pengumuman</label>
+              <input type="text" id="inpJudulBerita" placeholder="Contoh: Jadwal RAT Akhir Tahun 2026" required />
+            </div>
+            <div class="form-group">
+              <label>Isi Pengumuman</label>
+              <textarea id="inpIsiBerita" rows="5" placeholder="Tulis pesan lengkap untuk seluruh anggota..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Publikasikan ke Anggota</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- VIEW ANGGOTA: BERANDA -->
+      <div id="tabAnggotaHome" class="tab-pane hidden">
+        <div class="hero-card">
+          <div class="label">Total Simpanan Saya</div>
+          <div class="big-val" id="agtTotalSimpanan">Rp 0</div>
+          <div class="hero-grid">
+            <div class="hero-sub"><small>Iuran Pokok</small><strong id="agtPokok">Rp 0</strong></div>
+            <div class="hero-sub"><small>Iuran Wajib</small><strong id="agtWajib">Rp 0</strong></div>
+            <div class="hero-sub"><small>Iuran Sukarela</small><strong id="agtSukarela">Rp 0</strong></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-title" style="margin-top:0;">Transparansi Kas Koperasi</div>
+            <p style="font-size:13px; margin-bottom:4px;">Total Aset: <b id="agtKopAset">Rp 0</b></p>
+            <p style="font-size:13px; margin-bottom:4px;">Total Kas (Simpanan): <b id="agtKopKas">Rp 0</b></p>
+            <p style="font-size:13px;">Dana Dipinjam: <b id="agtKopPinjam">Rp 0</b></p>
+          </div>
+          <div class="card">
+            <div class="section-title" style="margin-top:0;">Pinjaman Aktif Saya</div>
+            <div id="agtPinjamanInfo">Memuat...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW ANGGOTA: AJUKAN BAYAR -->
+      <div id="tabAnggotaBayar" class="tab-pane hidden">
+        <div class="card" style="max-width: 560px;">
+          <div class="section-title" style="margin-top:0;">Ajukan Pembayaran (Iuran / Angsuran)</div>
+          <form id="formAjukanBayar">
+            <div class="form-group">
+              <label>Jenis Pembayaran</label>
+              <select id="agtJenisBayar">
+                <option value="Iuran Pokok">Iuran Pokok (Simpanan Tetap)</option>
+                <option value="Iuran Wajib" selected>Iuran Wajib (Rutin Bulanan)</option>
+                <option value="Iuran Sukarela">Iuran Sukarela (Tabungan)</option>
+                <option value="Pembayaran Angsuran">Pembayaran Angsuran Pinjaman</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nominal (Rp)</label>
+              <input type="number" id="agtNominalBayar" placeholder="Contoh: 100000" min="1000" required />
+            </div>
+            <div class="form-group">
+              <label>Catatan</label>
+              <input type="text" id="agtCatatanBayar" placeholder="Contoh: Transfer via m-Banking" />
+            </div>
+            <div class="form-group">
+              <label>Bukti Pembayaran (Foto)</label>
+              <input type="file" id="agtFileBukti" accept="image/*" required />
+              <img id="previewBukti" class="hidden" style="max-width:100%; max-height:180px; margin-top:8px; border-radius:8px; border:1px solid #ddd;" />
+            </div>
+            <button type="submit" class="btn btn-primary">Kirim Pengajuan Pembayaran</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- VIEW ANGGOTA: PINJAMAN -->
+      <div id="tabAnggotaPinjam" class="tab-pane hidden">
+        <div class="card" style="max-width: 560px;">
+          <div class="section-title" style="margin-top:0;">Simulasi &amp; Pengajuan Pinjaman</div>
+          <form id="formAjukanPinjam">
+            <div class="form-group">
+              <label>Kategori Pinjaman</label>
+              <select id="agtKategoriPinjam">
+                <option value="Uang">Pinjaman Uang Tunai</option>
+                <option value="Barang">Pinjaman Barang</option>
+                <option value="Kendaraan">Pinjaman Kendaraan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nominal Pinjaman (Rp)</label>
+              <input type="number" id="agtNominalPinjam" placeholder="Contoh: 5000000" min="100000" required />
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div class="form-group">
+                <label>Tenor (Bulan)</label>
+                <input type="number" id="agtTenorPinjam" value="12" min="1" max="60" required />
+              </div>
+              <div class="form-group">
+                <label>Bunga (% / Bulan)</label>
+                <input type="number" id="agtBungaPinjam" value="1.5" step="0.1" readonly />
+              </div>
+            </div>
+            <div class="stat-card" style="margin-bottom:14px; background:#E8F5E9;">
+              <div class="s-label">Estimasi Angsuran / Bulan</div>
+              <div class="s-val" id="agtEstimasiCicilan">Rp 0 / bulan</div>
+            </div>
+            <div class="form-group">
+              <label>Tujuan Penggunaan</label>
+              <input type="text" id="agtTujuanPinjam" placeholder="Contoh: Modal usaha" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Kirim Pengajuan Pinjaman</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- VIEW ANGGOTA: RATING & INFO -->
+      <div id="tabAnggotaInfo" class="tab-pane hidden">
+        <div class="section-title">Pengumuman &amp; Berita Koperasi</div>
+        <div id="listBeritaAnggota"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- FIREBASE WEB SDK v10 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, onValue, set, update, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Konfigurasi Firebase KoperasiKu Web Anda
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuG52d2N6RYs651wkS3Iks4KmYuQyF8AQ",
+      authDomain: "koperasiku-5ca57.firebaseapp.com",
+      databaseURL: "https://koperasiku-5ca57-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "koperasiku-5ca57",
+      storageBucket: "koperasiku-5ca57.firebasestorage.app",
+      messagingSenderId: "533523636524",
+      appId: "1:533523636524:web:16bf5d432f1dc639bc0c89",
+      measurementId: "G-7CHK2VT2DW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentUser = null;
+    let currentRole = "anggota";
+    let currentProfile = {};
+    let buktiBase64 = "";
+
+    const fmtRp = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+    const showToast = (msg) => {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3000);
+    };
+    const hitungRating = (saldo, angsuran, tenor) => {
+      const s1 = saldo >= 4000000 ? 5.0 : (saldo >= 2000000 ? 4.5 : 3.5);
+      const s2 = (tenor === 0 || angsuran > 0) ? 4.8 : 4.0;
+      return Math.round(((s1 + s2 + 5.0) / 3.0) * 10) / 10;
+    };
+    const parseIndoDate = (str) => {
+      if (!str || str === "-") return null;
+      const bulan = { jan:0, feb:1, mar:2, apr:3, mei:4, may:4, jun:5, jul:6, agu:7, aug:7, sep:8, okt:9, oct:9, nov:10, des:11, dec:11 };
+      const parts = str.trim().split(/\s+/);
+      if (parts.length < 3) return null;
+      const d = parseInt(parts[0], 10);
+      const m = bulan[parts[1].toLowerCase().slice(0,3)];
+      const y = parseInt(parts[2], 10);
+      if (isNaN(d) || m === undefined || isNaN(y)) return null;
+      return new Date(y, m, d);
+    };
+
+    // Tab Navigation Handler
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
+        document.getElementById(target).classList.remove("hidden");
+      });
+    });
+
+    // Login Form
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("btnLoginSubmit");
+      btn.disabled = true; btn.textContent = "Memproses...";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showToast("Login berhasil!");
+      } catch (err) {
+        showToast("Login gagal: " + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "MASUK KE DASHBOARD";
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("Berhasil keluar.");
+    });
+
+    // Auth Listener
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        return;
+      }
+      currentUser = user;
+      const email = (user.email || "").toLowerCase();
+      if (email === "admin@koperasi.com") currentRole = "admin";
+      else if (email === "ketua@koperasi.com") currentRole = "ketua";
+      else currentRole = "anggota";
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
+
+      if (currentRole === "admin" || currentRole === "ketua") {
+        document.getElementById("navAdmin").classList.remove("hidden");
+        document.getElementById("navAnggota").classList.add("hidden");
+        document.getElementById("topbarHeading").textContent = currentRole === "admin" ? "Panel Admin KoperasiKu" : "Panel Ketua (Approval) KoperasiKu";
+        document.getElementById("topbarSub").textContent = email;
+        document.getElementById("tabKas").classList.remove("hidden");
+        initAdminAndKetuaListeners();
+      } else {
+        document.getElementById("navAdmin").classList.add("hidden");
+        document.getElementById("navAnggota").classList.remove("hidden");
+        document.getElementById("topbarHeading").textContent = "Beranda Anggota KoperasiKu";
+        document.getElementById("topbarSub").textContent = email;
+        document.getElementById("tabAnggotaHome").classList.remove("hidden");
+        initAnggotaListeners(user.uid);
+      }
+    });
+
+    // ADMIN & KETUA LISTENERS
+    function initAdminAndKetuaListeners() {
+      onValue(ref(db, "Koperasi_App/Users"), (snap) => {
+        const data = snap.val() || {};
+        let totalKas = 0, totalPiutang = 0, jmlAktif = 0;
+        let nomBerjalan = 0, cntBerjalan = 0;
+        let nomJatuhTempo = 0, cntJatuhTempo = 0;
+        let nomBelumTertagih = 0, cntBelumTertagih = 0;
+        let nomOverdue = 0, cntOverdue = 0;
+
+        const nowMs = Date.now();
+        const listBaru = document.getElementById("listAnggotaBaru");
+        const listAktif = document.getElementById("listAnggotaAktif");
+        const selSetor = document.getElementById("selAnggotaSetor");
+        listBaru.innerHTML = ""; listAktif.innerHTML = ""; selSetor.innerHTML = "";
+        let countBaru = 0;
+
+        Object.entries(data).forEach(([uid, u]) => {
+          const status = (u.status_akun || "aktif").toLowerCase();
+          const nama = u.nama || "Anggota";
+          const noAng = u.no_anggota || "-";
+          const pokok = Number(u.simpanan_pokok) || 0;
+          const wajib = Number(u.simpanan_wajib) || 0;
+          const sukarela = Number(u.simpanan_sukarela) || 0;
+          const saldo = pokok + wajib + sukarela;
+          const sisa = Number(u.sisa_pinjaman) || 0;
+          const angsuran = Number(u.angsuran_ke) || 0;
+          const tenor = Number(u.tenor_bulan) || 0;
+          const rating = hitungRating(saldo, angsuran, tenor);
+
+          if (status === "pending") {
+            countBaru++;
+            const div = document.createElement("div");
+            div.className = "card";
+            div.innerHTML = `
+              <b>${nama} (${noAng})</b> <span class="badge pending">Pending</span>
+              <div class="actions-row">
+                <button class="btn btn-dark btn-sm" data-act="aktif">AKTIFKAN</button>
+                <button class="btn btn-danger btn-sm" data-act="tolak">TOLAK</button>
+              </div>`;
+            div.querySelector('[data-act="aktif"]').onclick = () => update(ref(db, `Koperasi_App/Users/${uid}`), { status_akun: "aktif" });
+            div.querySelector('[data-act="tolak"]').onclick = () => update(ref(db, `Koperasi_App/Users/${uid}`), { status_akun: "ditolak" });
+            listBaru.appendChild(div);
+          } else if (status !== "ditolak") {
+            jmlAktif++;
+            totalKas += saldo;
+            totalPiutang += sisa;
+
+            const opt = document.createElement("option");
+            opt.value = uid;
+            opt.textContent = `${noAng} - ${nama}`;
+            selSetor.appendChild(opt);
+
+            if (sisa > 0) {
+              nomBerjalan += sisa; cntBerjalan++;
+              if (tenor > 0 && angsuran < tenor) {
+                nomBelumTertagih += Math.round(sisa / Math.max(1, tenor - angsuran));
+                cntBelumTertagih++;
+              }
+              const tglTempo = parseIndoDate(u.jatuh_tempo);
+              if (tglTempo) {
+                const diffDays = (tglTempo.getTime() - nowMs) / (1000 * 60 * 60 * 24);
+                if (diffDays < 0) { nomOverdue += sisa; cntOverdue++; }
+                else if (diffDays <= 7) { nomJatuhTempo += sisa; cntJatuhTempo++; }
+              }
+            }
+
+            const pct = tenor > 0 ? Math.min(100, Math.round((angsuran / tenor) * 100)) : 0;
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `
+              <div style="display:flex; justify-content:space-between;">
+                <b>${nama} (${noAng})</b>
+                <span class="badge">⭐ ${rating.toFixed(1)}</span>
+              </div>
+              <p style="font-size:12px; color:#555; margin-top:6px;">
+                Total Simpanan: <b>${fmtRp(saldo)}</b><br/>
+                ${sisa > 0 ? `Pinjaman Aktif: <b>${fmtRp(sisa)}</b> (${angsuran}/${tenor} bln) • Jatuh Tempo: ${u.jatuh_tempo || "-"}` : "Tidak ada pinjaman aktif"}
+              </p>
+              ${sisa > 0 ? `<div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>` : ""}
+            `;
+            listAktif.appendChild(card);
+          }
+        });
+
+        if (countBaru === 0) listBaru.innerHTML = `<div class="empty-state">Tidak ada pendaftar anggota baru.</div>`;
+        document.getElementById("admTotalAset").textContent = fmtRp(totalKas + totalPiutang);
+        document.getElementById("admTotalKas").textContent = fmtRp(totalKas);
+        document.getElementById("admTotalPiutang").textContent = fmtRp(totalPiutang);
+        document.getElementById("admJmlAnggota").textContent = `${jmlAktif} Orang`;
+
+        document.getElementById("valBerjalan").textContent = fmtRp(nomBerjalan);
+        document.getElementById("cntBerjalan").textContent = `${cntBerjalan} Anggota`;
+        document.getElementById("valJatuhTempo").textContent = fmtRp(nomJatuhTempo);
+        document.getElementById("cntJatuhTempo").textContent = `${cntJatuhTempo} Anggota`;
+        document.getElementById("valBelumTertagih").textContent = fmtRp(nomBelumTertagih);
+        document.getElementById("cntBelumTertagih").textContent = `${cntBelumTertagih} Anggota`;
+        document.getElementById("valOverdue").textContent = fmtRp(nomOverdue);
+        document.getElementById("cntOverdue").textContent = `${cntOverdue} Anggota`;
+      });
+
+      onValue(ref(db, "Koperasi_App/Transaksi"), (snap) => {
+        const data = snap.val() || {};
+        const arr = Object.entries(data).sort((a, b) => b[0].localeCompare(a[0]));
+        const container = document.getElementById("listRiwayatAdmin");
+        container.innerHTML = "";
+        if (arr.length === 0) {
+          container.innerHTML = `<div class="empty-state">Belum ada riwayat penginputan.</div>`;
+          return;
+        }
+        arr.slice(0, 30).forEach(([_, t]) => {
+          const d = document.createElement("div");
+          d.style.cssText = "padding:10px 0; border-bottom:1px solid #eee; font-size:13px;";
+          d.innerHTML = `
+            <b>${t.nama_anggota || "Anggota"}</b> • ${t.jenis || "Setoran"}
+            <div style="color:#2D6A4F; font-weight:700;">${fmtRp(t.nominal)}</div>
+            <div style="font-size:11px; color:#666;">${t.tanggal || "-"} • Oleh: ${t.dicatat_oleh || "Admin"} ${t.catatan ? "• " + t.catatan : ""}</div>`;
+          container.appendChild(d);
+        });
+      });
+
+      let pendingPinjamanCount = 0;
+      let pendingBayarCount = 0;
+      const updateBadge = () => {
+        document.getElementById("badgePendingTotal").textContent = pendingPinjamanCount + pendingBayarCount;
+      };
+
+      onValue(ref(db, "Koperasi_App/Pengajuan"), (snap) => {
+        const data = snap.val() || {};
+        const list = [];
+        Object.entries(data).forEach(([id, p]) => {
+          const st = (p.status || "pending").toLowerCase();
+          if (st === "pending" || st === "menunggu") list.push({ id, ...p });
+        });
+        list.sort((a, b) => {
+          if ((b.rating || 0) !== (a.rating || 0)) return (b.rating || 0) - (a.rating || 0);
+          if ((a.waktu_pengajuan || 0) !== (b.waktu_pengajuan || 0)) return (a.waktu_pengajuan || 0) - (b.waktu_pengajuan || 0);
+          return (a.tenor_bulan || 0) - (b.tenor_bulan || 0);
+        });
+
+        pendingPinjamanCount = list.length;
+        updateBadge();
+        const container = document.getElementById("listPinjamanPending");
+        container.innerHTML = "";
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state">Tidak ada antrean pengajuan pinjaman.</div>`;
+          return;
+        }
+        list.forEach((d, idx) => {
+          const sAdmin = (d.status_admin || "pending").toUpperCase();
+          const sKetua = (d.status_ketua || "pending").toUpperCase();
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between;">
+              <b>Antrean #${idx + 1} • ${d.nama || "Anggota"} (${d.no_anggota || "-"})</b>
+              <span class="badge">⭐ ${(Number(d.rating) || 0).toFixed(1)}</span>
+            </div>
+            <p style="font-size:13px; margin:6px 0;">
+              ${d.kategori || "Uang"} • <b>${fmtRp(d.nominal)}</b> (${d.tenor_bulan || 0} Bulan) • Tujuan: ${d.tujuan || "-"}<br/>
+              <span style="font-size:11px; color:#555;">Status Admin: <b>${sAdmin}</b> | Status Ketua: <b>${sKetua}</b></span>
+            </p>
+            <div class="actions-row">
+              <button class="btn btn-dark btn-sm" data-act="setuju">SETUJUI (${currentRole.toUpperCase()})</button>
+              <button class="btn btn-danger btn-sm" data-act="tolak">TOLAK</button>
+            </div>`;
+          card.querySelector('[data-act="setuju"]').onclick = async () => {
+            const up = currentRole === "ketua"
+              ? { status_ketua: "disetujui", disetujui_oleh_ketua: currentUser.email }
+              : { status_admin: "disetujui", disetujui_oleh_admin: currentUser.email };
+            const otherApproved = currentRole === "ketua" ? sAdmin === "DISETUJUI" : sKetua === "DISETUJUI";
+            if (otherApproved) {
+              up.status = "disetujui";
+              if (d.uid) {
+                await update(ref(db, `Koperasi_App/Users/${d.uid}`), {
+                  sisa_pinjaman: Number(d.nominal) || 0,
+                  tenor_bulan: Number(d.tenor_bulan) || 12,
+                  angsuran_ke: 0,
+                  jatuh_tempo: "10 Jan 2027"
+                });
+              }
+              showToast(`Admin & Ketua setuju! Pinjaman ${d.nama} aktif.`);
+            } else {
+              showToast(`Disetujui oleh ${currentRole}. Menunggu pihak lainnya.`);
+            }
+            await update(ref(db, `Koperasi_App/Pengajuan/${d.id}`), up);
+          };
+          card.querySelector('[data-act="tolak"]').onclick = async () => {
+            const up = { status: "ditolak", ditolak_oleh: currentUser.email };
+            if (currentRole === "ketua") up.status_ketua = "ditolak"; else up.status_admin = "ditolak";
+            await update(ref(db, `Koperasi_App/Pengajuan/${d.id}`), up);
+            showToast("Pengajuan pinjaman ditolak.");
+          };
+          container.appendChild(card);
+        });
+      });
+
+      onValue(ref(db, "Koperasi_App/Pengajuan_Iuran"), (snap) => {
+        const data = snap.val() || {};
+        const list = Object.entries(data).filter(([_, p]) => (p.status || "pending").toLowerCase() === "pending");
+        pendingBayarCount = list.length;
+        updateBadge();
+        const container = document.getElementById("listPembayaranPending");
+        container.innerHTML = "";
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state">Tidak ada pengajuan pembayaran menunggu persetujuan.</div>`;
+          return;
+        }
+        list.forEach(([id, p]) => {
+          const imgSrc = p.bukti_foto_base64 ? `data:image/jpeg;base64,${p.bukti_foto_base64}` : "";
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <b>${p.nama || "Anggota"} (${p.no_anggota || "-"})</b> • <span class="badge ok">${p.jenis_iuran || "Iuran"}</span>
+            <p style="font-size:14px; font-weight:700; color:#1B4332; margin:6px 0;">${fmtRp(p.nominal)} <small style="font-weight:400; color:#666;">(${p.tanggal || "-"})</small></p>
+            ${p.catatan ? `<p style="font-size:12px; color:#555;">Catatan: ${p.catatan}</p>` : ""}
+            ${imgSrc ? `<img src="${imgSrc}" style="max-width:220px; max-height:180px; border-radius:8px; margin-top:8px; border:1px solid #ddd;" />` : ""}
+            <div class="actions-row">
+              <button class="btn btn-dark btn-sm" data-act="ok">SETUJUI &amp; UPDATE SALDO</button>
+              <button class="btn btn-danger btn-sm" data-act="no">TOLAK</button>
+            </div>`;
+          card.querySelector('[data-act="ok"]').onclick = async () => {
+            await update(ref(db, `Koperasi_App/Pengajuan_Iuran/${id}`), { status: "disetujui", disetujui_oleh: currentUser.email });
+            if (p.uid_anggota) {
+              const uSnap = await get(ref(db, `Koperasi_App/Users/${p.uid_anggota}`));
+              const u = uSnap.val() || {};
+              const nom = Number(p.nominal) || 0;
+              const j = (p.jenis_iuran || "").toLowerCase();
+              if (j.includes("pokok")) await update(ref(db, `Koperasi_App/Users/${p.uid_anggota}`), { simpanan_pokok: (Number(u.simpanan_pokok) || 0) + nom });
+              else if (j.includes("wajib")) await update(ref(db, `Koperasi_App/Users/${p.uid_anggota}`), { simpanan_wajib: (Number(u.simpanan_wajib) || 0) + nom });
+              else if (j.includes("sukarela")) await update(ref(db, `Koperasi_App/Users/${p.uid_anggota}`), { simpanan_sukarela: (Number(u.simpanan_sukarela) || 0) + nom });
+              else if (j.includes("angsuran")) {
+                await update(ref(db, `Koperasi_App/Users/${p.uid_anggota}`), {
+                  sisa_pinjaman: Math.max(0, (Number(u.sisa_pinjaman) || 0) - nom),
+                  angsuran_ke: (Number(u.angsuran_ke) || 0) + 1
+                });
+              }
+            }
+            showToast("Pembayaran disetujui & saldo anggota diperbarui!");
+          };
+          card.querySelector('[data-act="no"]').onclick = () => update(ref(db, `Koperasi_App/Pengajuan_Iuran/${id}`), { status: "ditolak" });
+          container.appendChild(card);
+        });
+      });
+
+      document.getElementById("formInputSetoran").onsubmit = async (e) => {
+        e.preventDefault();
+        const uid = document.getElementById("selAnggotaSetor").value;
+        const field = document.getElementById("selJenisSetor").value;
+        const nominal = Number(document.getElementById("inpNominalSetor").value);
+        const catatan = document.getElementById("inpCatatanSetor").value.trim();
+        if (!uid || nominal <= 0) return;
+
+        const uSnap = await get(ref(db, `Koperasi_App/Users/${uid}`));
+        const u = uSnap.val() || {};
+        if (field === "angsuran") {
+          await update(ref(db, `Koperasi_App/Users/${uid}`), {
+            sisa_pinjaman: Math.max(0, (Number(u.sisa_pinjaman) || 0) - nominal),
+            angsuran_ke: (Number(u.angsuran_ke) || 0) + 1
+          });
+        } else {
+          await update(ref(db, `Koperasi_App/Users/${uid}`), { [field]: (Number(u[field]) || 0) + nominal });
+        }
+        const trxId = "TRX-" + Date.now();
+        await set(ref(db, `Koperasi_App/Transaksi/${trxId}`), {
+          uid, nama_anggota: u.nama || "Anggota", jenis: field.replace("_", " ").toUpperCase(),
+          nominal, catatan, dicatat_oleh: currentUser.email,
+          tanggal: new Date().toLocaleDateString("id-ID", { day:"2-digit", month:"short", year:"numeric" })
+        });
+        document.getElementById("formInputSetoran").reset();
+        showToast("Setoran berhasil dicatat!");
+      };
+
+      document.getElementById("formBerita").onsubmit = async (e) => {
+        e.preventDefault();
+        const judul = document.getElementById("inpJudulBerita").value.trim();
+        const isi = document.getElementById("inpIsiBerita").value.trim();
+        const id = "BRT-" + Date.now();
+        const tgl = new Date().toLocaleDateString("id-ID", { day:"2-digit", month:"short", year:"numeric" });
+        await set(ref(db, `Koperasi_App/Berita/${id}`), {
+          badge: `INFORMASI ADMIN • ${tgl}`, judul, isi,
+          pengirim: `Oleh: ${currentUser.email}`, waktu: Date.now()
+        });
+        document.getElementById("formBerita").reset();
+        showToast("Pengumuman berhasil dipublikasikan!");
+      };
+    }
+
+    // ANGGOTA LISTENERS
+    function initAnggotaListeners(uid) {
+      onValue(ref(db, `Koperasi_App/Users/${uid}`), (snap) => {
+        const u = snap.val() || {};
+        currentProfile = u;
+        const pokok = Number(u.simpanan_pokok) || 0;
+        const wajib = Number(u.simpanan_wajib) || 0;
+        const sukarela = Number(u.simpanan_sukarela) || 0;
+        document.getElementById("agtTotalSimpanan").textContent = fmtRp(pokok + wajib + sukarela);
+        document.getElementById("agtPokok").textContent = fmtRp(pokok);
+        document.getElementById("agtWajib").textContent = fmtRp(wajib);
+        document.getElementById("agtSukarela").textContent = fmtRp(sukarela);
+
+        const sisa = Number(u.sisa_pinjaman) || 0;
+        const angs = Number(u.angsuran_ke) || 0;
+        const tenor = Number(u.tenor_bulan) || 0;
+        const pct = tenor > 0 ? Math.min(100, Math.round((angs / tenor) * 100)) : 0;
+        document.getElementById("agtPinjamanInfo").innerHTML = sisa > 0
+          ? `<p style="font-size:14px; font-weight:700; color:#1B4332;">Sisa: ${fmtRp(sisa)}</p>
+             <p style="font-size:12px; color:#555;">Angsuran: ${angs} / ${tenor} bln • Jatuh Tempo: ${u.jatuh_tempo || "-"}</p>
+             <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>`
+          : `<p style="font-size:13px; color:#666;">Tidak ada pinjaman aktif saat ini.</p>`;
+      });
+
+      onValue(ref(db, "Koperasi_App/Users"), (snap) => {
+        const data = snap.val() || {};
+        let kas = 0, pinj = 0;
+        Object.values(data).forEach((u) => {
+          const st = (u.status_akun || "aktif").toLowerCase();
+          if (st !== "pending" && st !== "ditolak") {
+            kas += (Number(u.simpanan_pokok) || 0) + (Number(u.simpanan_wajib) || 0) + (Number(u.simpanan_sukarela) || 0);
+            pinj += Number(u.sisa_pinjaman) || 0;
+          }
+        });
+        document.getElementById("agtKopAset").textContent = fmtRp(kas + pinj);
+        document.getElementById("agtKopKas").textContent = fmtRp(kas);
+        document.getElementById("agtKopPinjam").textContent = fmtRp(pinj);
+      });
+
+      onValue(ref(db, "Koperasi_App/Berita"), (snap) => {
+        const data = snap.val() || {};
+        const arr = Object.values(data).sort((a, b) => (b.waktu || 0) - (a.waktu || 0));
+        const box = document.getElementById("listBeritaAnggota");
+        box.innerHTML = arr.length ? "" : `<div class="empty-state">Belum ada pengumuman.</div>`;
+        arr.forEach((b) => {
+          const d = document.createElement("div");
+          d.className = "card";
+          d.innerHTML = `<span class="badge">${b.badge || "INFO"}</span><h3 style="margin:6px 0; color:#1B4332;">${b.judul || ""}</h3><p style="font-size:13px; color:#444;">${b.isi || ""}</p>`;
+          box.appendChild(d);
+        });
+      });
+
+      document.getElementById("agtFileBukti").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+            buktiBase64 = dataUrl.split(",")[1];
+            const prev = document.getElementById("previewBukti");
+            prev.src = dataUrl;
+            prev.classList.remove("hidden");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      document.getElementById("formAjukanBayar").onsubmit = async (e) => {
+        e.preventDefault();
+        if (!buktiBase64) { showToast("Pilih foto bukti bayar terlebih dahulu!"); return; }
+        const id = "IUR-" + Date.now();
+        await set(ref(db, `Koperasi_App/Pengajuan_Iuran/${id}`), {
+          uid_anggota: uid,
+          nama: currentProfile.nama || "Anggota",
+          no_anggota: currentProfile.no_anggota || "-",
+          jenis_iuran: document.getElementById("agtJenisBayar").value,
+          nominal: Number(document.getElementById("agtNominalBayar").value),
+          catatan: document.getElementById("agtCatatanBayar").value.trim(),
+          tanggal: new Date().toLocaleDateString("id-ID", { day:"2-digit", month:"short", year:"numeric" }),
+          bukti_foto_base64: buktiBase64,
+          status: "pending"
+        });
+        document.getElementById("formAjukanBayar").reset();
+        document.getElementById("previewBukti").classList.add("hidden");
+        buktiBase64 = "";
+        showToast("Pengajuan pembayaran berhasil dikirim!");
+      };
+
+      const calcCicilan = () => {
+        const nom = Number(document.getElementById("agtNominalPinjam").value) || 0;
+        const tenor = Math.max(1, Number(document.getElementById("agtTenorPinjam").value) || 1);
+        const cicilan = Math.round((nom / tenor) + (nom * 0.015));
+        document.getElementById("agtEstimasiCicilan").textContent = `${fmtRp(cicilan)} / bulan`;
+      };
+      document.getElementById("agtNominalPinjam").oninput = calcCicilan;
+      document.getElementById("agtTenorPinjam").oninput = calcCicilan;
+
+      document.getElementById("formAjukanPinjam").onsubmit = async (e) => {
+        e.preventDefault();
+        const id = "PGJ-" + Date.now();
+        const saldo = (Number(currentProfile.simpanan_pokok) || 0) + (Number(currentProfile.simpanan_wajib) || 0) + (Number(currentProfile.simpanan_sukarela) || 0);
+        await set(ref(db, `Koperasi_App/Pengajuan/${id}`), {
+          uid,
+          nama: currentProfile.nama || "Anggota",
+          no_anggota: currentProfile.no_anggota || "-",
+          kategori: document.getElementById("agtKategoriPinjam").value,
+          nominal: Number(document.getElementById("agtNominalPinjam").value),
+          tenor_bulan: Number(document.getElementById("agtTenorPinjam").value),
+          tujuan: document.getElementById("agtTujuanPinjam").value.trim(),
+          rating: hitungRating(saldo, Number(currentProfile.angsuran_ke) || 0, Number(currentProfile.tenor_bulan) || 0),
+          status_admin: "pending",
+          status_ketua: "pending",
+          status: "pending",
+          waktu_pengajuan: Date.now()
+        });
+        document.getElementById("formAjukanPinjam").reset();
+        calcCicilan();
+        showToast("Pengajuan pinjaman terkirim ke Admin & Ketua!");
+      };
+    }
+  </script>
+</body>
+</html>
