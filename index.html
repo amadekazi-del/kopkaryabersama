@@ -3,861 +3,1001 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KoperasiKu — Halaman Anggota</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>KoperasiKu — Portal Simpan Pinjam Terpadu (Firebase Real-Time)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- SheetJS untuk Upload & Export Excel (.xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f4f7f5; }
-    .bg-primary-dark { background-color: #14432a; }
-    .bg-primary-mid { background-color: #1f5c3b; }
-    .text-primary-dark { color: #14432a; }
-    .bg-mint-soft { background-color: #e4f4e9; }
-    .tab-active { background-color: #e4f4e9; color: #14432a; font-weight: 700; }
-    .tab-inactive { color: #d1e3d8; }
-    .tab-inactive:hover { background-color: rgba(255,255,255,0.08); color: #ffffff; }
-    .card { background: #ffffff; border-radius: 16px; border: 1px solid #e5ebe7; box-shadow: 0 2px 10px rgba(20,67,42,0.04); }
-    .cat-active { border-color: #14432a !important; background-color: #e4f4e9 !important; color: #14432a !important; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff; }
-      .card { box-shadow: none; border: 1px solid #ccc; }
+    :root {
+      --primary: #14432a;
+      --primary-hover: #0e331f;
+      --primary-light: #e8f2ec;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --border: #e5ebe7;
+      --text: #1b2a22;
+      --muted: #5c7065;
+      --gold: #eab308;
+      --gold-bg: #fef9c3;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(20, 67, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* UTILITIES */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-4 { margin-bottom: 16px; }
+    .text-sm { font-size: 12px; }
+    .text-xs { font-size: 11px; }
+    .text-muted { color: var(--muted); }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .w-full { width: 100%; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-gold { background: var(--gold); color: #1b2a22; }
+    .badge-success { background: var(--success-bg); color: #15803d; }
+    .badge-warning { background: var(--gold-bg); color: #854d0e; }
+    .badge-danger { background: var(--danger-bg); color: #b91c1c; }
+
+    /* FORMS */
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-hero {
+      background: linear-gradient(135deg, #14432a 0%, #1e5e3b 100%);
+      color: #fff;
+      border: none;
+    }
+
+    /* AUTH SCREEN */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at top right, #e2eee7 0%, #f4f7f5 60%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(20, 67, 42, 0.1);
+    }
+    .auth-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 22px 24px;
+      text-align: center;
+    }
+    .logo-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-body { padding: 24px; }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* APP LAYOUT (DESKTOP FIXED SIDEBAR) */
+    .app-layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 255px;
+      background: var(--primary);
+      color: #fff;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+      padding: 18px 14px;
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      color: rgba(255,255,255,0.85);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav-item.active { background: #fff; color: var(--primary); font-weight: 700; }
+    .sidebar-footer {
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 12px;
+    }
+    .main-area {
+      margin-left: 255px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .content { padding: 22px 24px; max-width: 1280px; width: 100%; }
+
+    /* GRIDS */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-sidebar-right { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { background: #f8faf9; font-weight: 600; color: var(--muted); font-size: 12px; }
+    tr:last-child td { border-bottom: none; }
+
+    /* AVATAR & ORG CHART */
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .org-top {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+    .org-ketua {
+      border: 2px solid var(--gold);
+      background: #fffdf5;
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 380px;
+      margin: 0 auto 20px;
+    }
+    .org-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    /* STEPPER */
+    .stepper { display: flex; flex-direction: column; gap: 14px; }
+    .step-item { display: flex; gap: 12px; align-items: flex-start; }
+    .step-dot {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-dot.done { background: var(--success); color: #fff; }
+    .step-dot.active { background: var(--gold); color: #1b2a22; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      z-index: 999;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 72px; padding: 12px 6px; }
+      .sidebar .label-hide { display: none; }
+      .main-area { margin-left: 72px; }
+      .grid-2, .grid-3, .grid-4, .grid-sidebar-right { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body>
 
-  <!-- HALAMAN LOGIN (Muncul setelah tombol Keluar ditekan) -->
-  <div id="loginScreen" class="min-h-screen bg-primary-dark hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-12 h-12 rounded-xl bg-primary-dark text-white flex items-center justify-center font-extrabold text-xl">K</div>
-        <div>
-          <h1 class="font-extrabold text-2xl text-primary-dark leading-tight">KoperasiKu</h1>
-          <p class="text-xs text-slate-500">Portal Layanan & Transparansi Anggota</p>
+  <!-- ================= AUTH / LOGIN / REGISTER / LUPA PASSWORD ================= -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="flex items-center" style="justify-content:center; gap:10px;">
+          <div class="logo-box">K</div>
+          <div style="text-align:left;">
+            <div style="font-size:18px; font-weight:800; line-height:1.1;">KoperasiKu</div>
+            <div style="font-size:11px; opacity:0.85;">Terhubung Firebase Real-Time Database</div>
+          </div>
         </div>
       </div>
-      <form onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="text-xs font-bold text-slate-600">Nomor Anggota / Email</label>
-          <input type="text" id="loginUser" value="KOP-001" required class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+
+      <!-- LOGIN VIEW -->
+      <div id="loginView" class="auth-body">
+        <div class="flex justify-between items-center mb-2">
+          <h3>Masuk ke Portal Koperasi</h3>
+          <span id="fbStatusBadge" class="badge badge-warning">Menghubungkan...</span>
         </div>
-        <div>
-          <label class="text-xs font-bold text-slate-600">Kata Sandi</label>
-          <input type="password" id="loginPass" value="123456" required class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+        <p class="text-sm text-muted mb-4">Gunakan akun terdaftar untuk mengakses portal Anda.</p>
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label">Email / No. Handphone</label>
+            <input type="text" id="loginIdentifier" class="form-control" placeholder="contoh: budi.santoso@email.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kata Sandi</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan kata sandi" required />
+          </div>
+          <div class="flex justify-between items-center mb-4">
+            <button type="button" class="text-sm" style="background:none;border:none;color:var(--primary);font-weight:600;cursor:pointer;" onclick="showAuthTab('forgot')">Lupa Password?</button>
+            <button type="button" class="text-sm" style="background:none;border:none;color:var(--primary);font-weight:600;cursor:pointer;" onclick="showAuthTab('register')">Daftar Anggota Baru</button>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Masuk ke Portal</button>
+        </form>
+
+        <div class="mt-4" style="border-top:1px solid var(--border); padding-top:14px;">
+          <div class="text-xs text-muted font-semibold" style="text-align:center;">ISIAN CEPAT AKUN DEMO (Sandi: <code>password123</code>)</div>
+          <div class="demo-grid">
+            <button class="btn btn-outline btn-sm" onclick="fillDemo('budi.santoso@email.com')">Anggota</button>
+            <button class="btn btn-outline btn-sm" onclick="fillDemo('admin@koperasiku.id')">Admin</button>
+            <button class="btn btn-outline btn-sm" onclick="fillDemo('ketua@koperasiku.id')">Ketua</button>
+          </div>
         </div>
-        <button type="submit" class="w-full bg-primary-dark hover:bg-primary-mid text-white font-bold py-3 rounded-xl text-sm transition shadow-sm">
-          Masuk ke Halaman Anggota
-        </button>
-      </form>
-      <p class="text-[11px] text-center text-slate-400 mt-5">Demo login aktif: klik tombol Masuk untuk kembali ke dashboard.</p>
+      </div>
+
+      <!-- REGISTER VIEW (TANPA NIK / KTP, CUKUP PAS FOTO) -->
+      <div id="registerView" class="auth-body hidden">
+        <h3 style="margin-bottom:4px;">Formulir Pendaftaran Anggota Baru</h3>
+        <p class="text-xs text-muted mb-3">Tanpa NIK/KTP — cukup isi data diri & unggah pas foto resmi.</p>
+        <form id="registerForm">
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap</label>
+            <input type="text" id="regName" class="form-control" required />
+          </div>
+          <div class="grid-2" style="gap:10px;">
+            <div class="form-group">
+              <label class="form-label">No. HP / WhatsApp</label>
+              <input type="text" id="regPhone" class="form-control" placeholder="0812..." required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Simpanan Pokok Awal (Rp)</label>
+              <input type="number" id="regPokok" class="form-control" value="500000" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Aktif</label>
+            <input type="email" id="regEmail" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Buat Kata Sandi</label>
+            <input type="password" id="regPassword" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Unggah Pas Foto (JPG/PNG, Maks 2MB)</label>
+            <input type="file" id="regPhoto" accept="image/*" class="form-control" onchange="previewRegPhoto(event)" required />
+            <div id="regPhotoPreviewWrap" class="hidden mt-2 flex items-center gap-3">
+              <img id="regPhotoPreview" style="width:52px;height:52px;border-radius:8px;object-fit:cover;border:1px solid var(--border);" />
+              <span class="text-xs text-muted">Pas foto siap dikirim.</span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Kirim Pendaftaran & Buat Akun</button>
+          <button type="button" class="btn btn-outline w-full mt-2" onclick="showAuthTab('login')">Kembali ke Login</button>
+        </form>
+      </div>
+
+      <!-- FORGOT PASSWORD VIEW -->
+      <div id="forgotView" class="auth-body hidden">
+        <h3 style="margin-bottom:4px;">Lupa Password?</h3>
+        <p class="text-sm text-muted mb-4">Masukkan email atau nomor HP terdaftar untuk mengirim tautan reset.</p>
+        <div class="form-group">
+          <label class="form-label">Email / No. Handphone</label>
+          <input type="text" id="forgotInput" class="form-control" placeholder="contoh: budi.santoso@email.com" />
+        </div>
+        <button class="btn btn-primary w-full" onclick="handleForgot()">Kirim Tautan Reset</button>
+        <button class="btn btn-outline w-full mt-2" onclick="showAuthTab('login')">Kembali ke Login</button>
+      </div>
     </div>
   </div>
 
-  <!-- APLIKASI UTAMA (Langsung tampil saat pertama dibuka atau setelah login) -->
-  <div id="appShell" class="min-h-screen flex flex-col md:flex-row">
-    <!-- SIDEBAR -->
-    <aside class="w-full md:w-64 bg-primary-dark text-white flex flex-col justify-between shrink-0 no-print">
-      <div>
-        <!-- Brand -->
-        <div class="p-6 flex items-center gap-3 border-b border-white/10">
-          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-lg">K</div>
-          <div>
-            <h1 class="font-bold text-lg leading-tight">KoperasiKu</h1>
-            <span class="inline-block mt-0.5 text-[10px] font-bold tracking-wider uppercase bg-white text-primary-dark px-2 py-0.5 rounded-full">Anggota</span>
-          </div>
-        </div>
+  <!-- ================= PENDING APPLICANT STATUS ================= -->
+  <div id="pendingScreen" class="auth-wrapper hidden">
+    <div class="auth-card" style="max-width:560px;">
+      <div class="auth-header">
+        <h3>Status Pendaftaran Calon Anggota</h3>
+        <p class="text-xs" style="opacity:0.85;">Menunggu Verifikasi Admin & Persetujuan Ketua Koperasi</p>
+      </div>
+      <div class="auth-body" id="pendingBody"></div>
+      <div style="padding:0 24px 20px;">
+        <button class="btn btn-outline w-full" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+  </div>
 
-        <!-- Navigation Menu -->
-        <nav class="p-4 space-y-1.5" id="sidebarNav">
-          <button onclick="switchTab('beranda')" id="nav-beranda" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition tab-active">
-            <span>🏠</span> Beranda
-          </button>
-          <button onclick="switchTab('simpanan')" id="nav-simpanan" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition tab-inactive">
-            <span>💰</span> Simpanan
-          </button>
-          <button onclick="switchTab('pinjaman')" id="nav-pinjaman" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition tab-inactive">
-            <span>💳</span> Pinjaman
-          </button>
-          <button onclick="switchTab('mutasi')" id="nav-mutasi" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition tab-inactive">
-            <span>🔄</span> Riwayat Mutasi
-          </button>
-          <button onclick="switchTab('profil')" id="nav-profil" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition tab-inactive">
-            <span>👤</span> Profil
-          </button>
-          <button onclick="switchTab('berita')" id="nav-berita" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition tab-inactive">
-            <span>📰</span> Berita
-          </button>
-        </nav>
+  <!-- ================= MAIN APP (SIDEBAR + CONTENT) ================= -->
+  <div id="appScreen" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-box" style="width:34px;height:34px;font-size:17px;">K</div>
+        <div class="label-hide">
+          <div style="font-weight:800;font-size:16px;line-height:1.1;">KoperasiKu</div>
+          <span id="sidebarRoleBadge" class="badge badge-gold mt-2" style="margin-top:3px;font-size:10px;">ANGGOTA</span>
+        </div>
       </div>
 
-      <!-- User Footer + Tombol Keluar -->
-      <div class="p-4 border-t border-white/10 space-y-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm" id="sidebarAvatar">BS</div>
-          <div class="leading-tight">
-            <p class="text-sm font-semibold" id="sidebarName">Budi Santoso</p>
-            <p class="text-xs text-emerald-200" id="sidebarId">KOP-001</p>
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="flex items-center gap-2 mb-2" style="padding:0 6px;">
+          <div id="sidebarAvatar" class="avatar" style="background:rgba(255,255,255,0.2);color:#fff;">BS</div>
+          <div class="label-hide" style="min-width:0;">
+            <div id="sidebarUserName" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Budi Santoso</div>
+            <div id="sidebarUserSub" style="font-size:11px;opacity:0.75;">KOP-001 • Aktif</div>
           </div>
         </div>
-        <button onclick="logoutApp()" class="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-rose-600/90 text-white text-xs font-bold py-2.5 rounded-xl transition">
-          <span>⎋</span> Keluar Halaman Web
+        <button class="nav-item" style="background:rgba(255,255,255,0.08);justify-content:center;" onclick="logout()">
+          <span>↪</span> <span class="label-hide">Keluar Portal</span>
         </button>
       </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
-    <main class="flex-1 p-5 md:p-8 max-w-6xl w-full mx-auto">
-      <!-- Top Bar -->
-      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+    <main class="main-area">
+      <header class="topbar">
         <div>
-          <h2 class="text-2xl font-extrabold text-primary-dark" id="pageTitle">Halo, Budi Santoso</h2>
-          <p class="text-sm text-slate-500 mt-0.5" id="pageSubtitle">KOP-001 • Anggota Aktif • ★ 4.8</p>
+          <h2 id="pageTitle" style="font-size:18px;font-weight:700;">Beranda</h2>
+          <p id="pageSubtitle" class="text-xs text-muted">Ringkasan aktivitas & transparansi koperasi secara real-time</p>
         </div>
-        <div class="flex items-center gap-2 no-print">
-          <span class="inline-flex items-center gap-2 bg-mint-soft text-primary-dark text-xs font-semibold px-3.5 py-1.5 rounded-full">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Online Real-Time
-          </span>
-          <button onclick="logoutApp()" class="bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 text-xs font-bold px-3.5 py-1.5 rounded-full transition">
-            ⎋ Keluar
-          </button>
+        <div class="flex items-center gap-3">
+          <span id="topFbBadge" class="badge badge-success">● Firebase Real-Time Online</span>
+          <button class="btn btn-outline btn-sm" onclick="exportToExcel()">📥 Ekspor Excel</button>
         </div>
       </header>
 
-      <!-- ================= 1. MENU BERANDA ================= -->
-      <section id="tab-beranda" class="space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 bg-primary-dark text-white rounded-2xl p-6 shadow-md">
-            <p class="text-xs uppercase tracking-wider text-emerald-200 font-semibold">Total Aset Koperasi (Transparansi Real-Time)</p>
-            <h3 class="text-4xl font-extrabold mt-2 tracking-tight">Rp 11.500.000</h3>
-
-            <div class="grid grid-cols-2 gap-4 mt-5 pt-5 border-t border-white/15">
-              <div>
-                <p class="text-xs text-emerald-200">Kas Tersedia (Simpanan)</p>
-                <p class="text-xl font-bold mt-0.5">Rp 8.100.000</p>
-              </div>
-              <div>
-                <p class="text-xs text-emerald-200">Dana Dipinjam (Piutang)</p>
-                <p class="text-xl font-bold mt-0.5">Rp 3.400.000</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/15">
-              <div class="bg-white/10 rounded-xl p-3">
-                <p class="text-[11px] text-emerald-100">Total Anggota</p>
-                <p class="text-sm font-bold mt-0.5">142 Orang</p>
-              </div>
-              <div class="bg-white/10 rounded-xl p-3">
-                <p class="text-[11px] text-emerald-100">Sudah Bayar Wajib</p>
-                <p class="text-sm font-bold mt-0.5">128 / 142</p>
-              </div>
-              <div class="bg-white/10 rounded-xl p-3">
-                <p class="text-[11px] text-emerald-100">Dana Masuk Bln Ini</p>
-                <p class="text-sm font-bold mt-0.5 text-emerald-300">Rp 4.200.000</p>
-              </div>
-              <div class="bg-white/10 rounded-xl p-3">
-                <p class="text-[11px] text-emerald-100">Dana Keluar Bln Ini</p>
-                <p class="text-sm font-bold mt-0.5 text-rose-200">Rp 1.850.000</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="card p-6 flex flex-col justify-between">
-            <div>
-              <span class="inline-block bg-blue-600 text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded">
-                Proyeksi ROI & Kas Bulanan
-              </span>
-              <div class="flex items-baseline justify-between mt-5 pb-4 border-b border-slate-100">
-                <span class="text-sm text-slate-500">Est. ROI / Tahun</span>
-                <span class="text-2xl font-extrabold text-primary-dark">5.3%</span>
-              </div>
-              <div class="space-y-2.5 mt-4 text-sm">
-                <div class="flex justify-between">
-                  <span class="text-slate-500">Proyeksi Keuntungan / Bln</span>
-                  <span class="font-semibold text-slate-800">Rp 51.000</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500">Biaya Operasional / Bln</span>
-                  <span class="font-semibold text-rose-600">-Rp 400.000</span>
-                </div>
-              </div>
-            </div>
-            <div class="flex justify-between items-center pt-4 mt-4 border-t border-slate-100 text-sm">
-              <span class="font-bold text-slate-800">Surplus Bersih / Bln</span>
-              <span class="font-extrabold text-slate-900">Rp -349.000</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="card p-6">
-            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total Saldo Simpanan Saya</p>
-            <h3 class="text-3xl font-extrabold text-primary-dark mt-1">Rp 4.200.000</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Periode Tahun Berjalan (2026)</p>
-
-            <div class="grid grid-cols-3 gap-3 mt-4">
-              <div class="bg-slate-50 border border-slate-100 rounded-xl p-3">
-                <p class="text-[11px] text-slate-500">Iuran Tetap</p>
-                <p class="text-sm font-bold text-slate-800 mt-0.5">Rp 500.000</p>
-              </div>
-              <div class="bg-slate-50 border border-slate-100 rounded-xl p-3">
-                <p class="text-[11px] text-slate-500">Iuran Wajib</p>
-                <p class="text-sm font-bold text-slate-800 mt-0.5">Rp 1.200.000</p>
-              </div>
-              <div class="bg-slate-50 border border-slate-100 rounded-xl p-3">
-                <p class="text-[11px] text-slate-500">Iuran Sukarela</p>
-                <p class="text-sm font-bold text-slate-800 mt-0.5">Rp 2.500.000</p>
-              </div>
-            </div>
-
-            <div class="mt-4 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-start gap-2.5">
-              <span class="text-emerald-600 text-base leading-none mt-0.5">✔</span>
-              <div class="text-xs">
-                <p class="font-bold text-emerald-900">Status Iuran Wajib Bulan Ini (Desember 2026): LUNAS (Sudah Dibayar)</p>
-                <p class="text-emerald-700 mt-0.5">Bulan belum dibayarkan: <strong>0 bulan (Tertib)</strong></p>
-              </div>
-            </div>
-          </div>
-
-          <div class="card p-6 flex flex-col justify-between">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Daftar Pinjaman Aktif Anggota</p>
-                  <h3 class="text-3xl font-extrabold text-primary-dark mt-1">Rp 1.000.000</h3>
-                </div>
-                <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">Angsuran ke-4/10</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-1">Sisa Pelunasan: <strong>Rp 1.500.000</strong> dari total Rp 2.500.000</p>
-              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mt-4">
-                <div class="h-full bg-primary-dark rounded-full" style="width: 40%;"></div>
-              </div>
-              <div class="text-xs text-slate-600 mt-2">
-                Progres Pelunasan: <strong>40%</strong> • Sedang berjalan angsuran ke-4 dari 10 bulan
-              </div>
-              <p class="text-xs text-slate-400 mt-2">Jatuh tempo angsuran berikut: <strong class="text-slate-600">05 Januari 2027</strong></p>
-            </div>
-          </div>
-        </div>
-
-        <div class="card p-6">
-          <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Layanan & Pengajuan Anggota</p>
-          <p class="text-xs text-slate-500 mt-0.5 mb-4">Butuh dana atau ingin menyetor iuran? Ajukan langsung secara online di bawah ini:</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button onclick="openModal('modalIuran')" class="w-full bg-primary-dark hover:bg-primary-mid text-white font-bold py-3.5 rounded-xl text-sm transition shadow-sm">
-              + Ajukan Bayar Iuran
-            </button>
-            <button onclick="switchTab('pinjaman')" class="w-full bg-mint-soft hover:bg-emerald-100 text-primary-dark font-bold py-3.5 rounded-xl text-sm transition">
-              Ajukan Pinjaman
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= 2. MENU SIMPANAN ================= -->
-      <section id="tab-simpanan" class="space-y-6 hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="card p-6">
-            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Total Simpanan Saya</p>
-            <h3 class="text-3xl font-extrabold text-primary-dark mt-1">Rp 4.200.000</h3>
-            <div class="grid grid-cols-3 gap-3 mt-4">
-              <div class="bg-slate-50 rounded-xl p-3">
-                <p class="text-[11px] text-slate-500">Iuran Pokok</p>
-                <p class="text-sm font-bold mt-0.5">Rp 500.000</p>
-              </div>
-              <div class="bg-slate-50 rounded-xl p-3">
-                <p class="text-[11px] text-slate-500">Iuran Wajib</p>
-                <p class="text-sm font-bold mt-0.5">Rp 1.200.000</p>
-              </div>
-              <div class="bg-slate-50 rounded-xl p-3">
-                <p class="text-[11px] text-slate-500">Iuran Sukarela</p>
-                <p class="text-sm font-bold mt-0.5">Rp 2.500.000</p>
-              </div>
-            </div>
-            <p class="text-xs text-emerald-700 font-semibold mt-4">✔ Terbayar s/d Des 2026 (0 Tunggakan)</p>
-          </div>
-
-          <div class="card p-6 flex flex-col justify-between">
-            <div>
-              <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Pembagian SHU (Sisa Hasil Usaha) - Tahun Buku 2025</p>
-              <h3 class="text-3xl font-extrabold text-primary-dark mt-1">Rp 480.000</h3>
-              <div class="grid grid-cols-2 gap-3 mt-4">
-                <div class="bg-slate-50 rounded-xl p-3">
-                  <p class="text-[11px] text-slate-500">SHU Jasa Simpanan</p>
-                  <p class="text-sm font-bold mt-0.5">Rp 280.000</p>
-                </div>
-                <div class="bg-slate-50 rounded-xl p-3">
-                  <p class="text-[11px] text-slate-500">SHU Jasa Pinjaman</p>
-                  <p class="text-sm font-bold mt-0.5">Rp 200.000</p>
-                </div>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
-              <span class="text-xs text-emerald-700 font-semibold">✔ Sudah Dicairkan ke Saldo (31 Des 2025)</span>
-              <button onclick="window.print()" class="text-xs font-semibold border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-lg">⬇ Unduh Rincian SHU (PDF)</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600">History Pembayaran Iuran (Tahun 2026)</h3>
-              <div class="flex flex-wrap gap-2 mt-2">
-                <button onclick="renderIuranTable('Semua')" class="px-3 py-1 rounded-full text-xs font-semibold bg-primary-dark text-white">Semua Iuran</button>
-                <button onclick="renderIuranTable('Iuran Pokok')" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Iuran Pokok</button>
-                <button onclick="renderIuranTable('Iuran Wajib')" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Iuran Wajib</button>
-                <button onclick="renderIuranTable('Iuran Sukarela')" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Iuran Sukarela</button>
-              </div>
-            </div>
-            <button onclick="window.print()" class="self-start text-xs font-semibold border border-slate-200 hover:bg-slate-50 px-3.5 py-2 rounded-lg">⬇ Unduh Riwayat (PDF)</button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
-                <tr>
-                  <th class="px-4 py-3 rounded-l-lg">Tanggal</th>
-                  <th class="px-4 py-3">Jenis Iuran</th>
-                  <th class="px-4 py-3">Periode</th>
-                  <th class="px-4 py-3">Nominal</th>
-                  <th class="px-4 py-3">Metode</th>
-                  <th class="px-4 py-3 rounded-r-lg">Status</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyIuran" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= 3. MENU PINJAMAN (UPDATE TERBARU) ================= -->
-      <section id="tab-pinjaman" class="space-y-6 hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- KIRI: SIMULASI & FORM PENGAJUAN PINJAMAN BARU -->
-          <div class="lg:col-span-6 card p-6">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Simulasi & Form Pengajuan Pinjaman Baru</h3>
-            <p class="text-xs text-slate-400 mt-0.5 mb-5">Pilih kategori pinjaman, jumlah, dan tenor untuk melihat estimasi angsuran.</p>
-
-            <form onsubmit="submitPinjaman(event)" class="space-y-5">
-              <!-- Kategori Pinjaman (Uang, Barang, Kendaraan) -->
-              <div>
-                <label class="text-xs font-bold text-slate-600 block mb-2">Kategori Pinjaman</label>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <button type="button" onclick="setKategori('Uang')" id="cat-Uang" class="cat-btn cat-active border-2 border-slate-200 rounded-xl p-3 text-left transition">
-                    <p class="text-xs font-bold">💵 Pinjaman Uang</p>
-                    <p class="text-[10px] text-slate-500 mt-0.5">Tunai & Modal Usaha</p>
-                    <p class="text-[10px] font-semibold text-emerald-700 mt-1">Admin: Rp 5.000</p>
-                  </button>
-                  <button type="button" onclick="setKategori('Barang')" id="cat-Barang" class="cat-btn border-2 border-slate-200 rounded-xl p-3 text-left transition hover:bg-slate-50">
-                    <p class="text-xs font-bold">📦 Pinjaman Barang</p>
-                    <p class="text-[10px] text-slate-500 mt-0.5">Elektronik & Alat Kerja</p>
-                    <p class="text-[10px] font-semibold text-emerald-700 mt-1">Admin: Rp 5.000</p>
-                  </button>
-                  <button type="button" onclick="setKategori('Kendaraan')" id="cat-Kendaraan" class="cat-btn border-2 border-slate-200 rounded-xl p-3 text-left transition hover:bg-slate-50">
-                    <p class="text-xs font-bold">🏍️ Kendaraan</p>
-                    <p class="text-[10px] text-slate-500 mt-0.5">Motor atau Mobil</p>
-                    <p class="text-[10px] font-semibold text-emerald-700 mt-1">Admin: Rp 15.000</p>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Jumlah Pinjaman -->
-              <div>
-                <label class="text-xs font-bold text-slate-600">Jumlah Pinjaman</label>
-                <div class="flex items-center justify-between mt-1">
-                  <span class="text-2xl font-extrabold text-primary-dark" id="simNominalText">Rp 5.000.000</span>
-                  <span class="text-[11px] text-slate-400">Rp 1.000.000 - Rp 10.000.000</span>
-                </div>
-                <input type="range" id="simNominal" min="1000000" max="10000000" step="500000" value="5000000" oninput="updateSimulasi()" class="w-full accent-emerald-800 mt-2" />
-              </div>
-
-              <!-- Tenor -->
-              <div>
-                <label class="text-xs font-bold text-slate-600">Tenor (Jangka Waktu)</label>
-                <div class="grid grid-cols-4 gap-2 mt-1.5" id="tenorButtons">
-                  <button type="button" onclick="setTenor(6)" class="tenor-btn py-2 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-50" data-tenor="6">6 Bulan</button>
-                  <button type="button" onclick="setTenor(12)" class="tenor-btn py-2 rounded-lg text-xs font-bold border border-emerald-900 bg-primary-dark text-white" data-tenor="12">12 Bulan</button>
-                  <button type="button" onclick="setTenor(18)" class="tenor-btn py-2 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-50" data-tenor="18">18 Bulan</button>
-                  <button type="button" onclick="setTenor(24)" class="tenor-btn py-2 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-50" data-tenor="24">24 Bulan</button>
-                </div>
-              </div>
-
-              <!-- HASIL SIMULASI (Tanpa menampilkan persentase, istilah Keuntungan Koperasi + Biaya Administrasi) -->
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-sm">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-1">📊 Hasil Simulasi Angsuran</p>
-                <div class="flex justify-between text-xs">
-                  <span class="text-slate-600">Angsuran Pokok / bulan</span>
-                  <span class="font-semibold text-slate-800" id="simPokok">Rp 416.667 / bulan</span>
-                </div>
-                <div class="flex justify-between text-xs">
-                  <span class="text-slate-600">Keuntungan Koperasi / bulan</span>
-                  <span class="font-semibold text-slate-800" id="simKeuntungan">Rp 27.083 / bulan</span>
-                </div>
-                <div class="flex justify-between text-xs">
-                  <span class="text-slate-600">Biaya Administrasi (<span id="simAdminLabel">Uang</span>)</span>
-                  <span class="font-semibold text-slate-800" id="simAdmin">Rp 5.000</span>
-                </div>
-                <div class="flex justify-between pt-2.5 border-t border-slate-200 font-extrabold text-primary-dark text-base">
-                  <span>Total Angsuran Bulanan</span>
-                  <span id="simTotal">Rp 443.750 / bulan</span>
-                </div>
-                <p class="text-[10px] text-slate-400">*Biaya administrasi dibayarkan satu kali saat pencairan/pengajuan.</p>
-              </div>
-
-              <!-- Unduh & Unggah Surat Pernyataan Peminjaman -->
-              <div class="space-y-2.5">
-                <label class="text-xs font-bold text-slate-600 block">Unduh & Unggah Surat Pernyataan Peminjaman</label>
-                <button type="button" onclick="downloadSuratPernyataan()" class="w-full flex items-center justify-center gap-2 border border-emerald-700 text-primary-dark bg-mint-soft/60 hover:bg-mint-soft font-bold py-2.5 rounded-xl text-xs transition">
-                  ⬇ Unduh Templat Surat Pernyataan Peminjaman
-                </button>
-                <div class="border border-dashed border-slate-300 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
-                  <span class="text-slate-600 truncate">📎 Surat Pernyataan (TTD + Meterai)</span>
-                  <input type="file" id="fileSurat" accept=".pdf,.jpg,.jpeg,.png" class="text-[11px] max-w-[180px]" />
-                </div>
-                <div class="border border-dashed border-slate-300 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
-                  <span class="text-slate-600 truncate">📎 KTP & Dokumen Pendukung</span>
-                  <input type="file" id="fileKtp" accept=".pdf,.jpg,.jpeg,.png" class="text-[11px] max-w-[180px]" />
-                </div>
-              </div>
-
-              <button type="submit" class="w-full bg-primary-dark hover:bg-primary-mid text-white font-bold py-3.5 rounded-xl text-sm transition shadow-sm">
-                Kirim Pengajuan Pinjaman Resmi
-              </button>
-            </form>
-          </div>
-
-          <!-- KANAN: PINJAMAN AKTIF + DAFTAR ANTREAN & STATUS -->
-          <div class="lg:col-span-6 space-y-6">
-            <!-- Pinjaman Aktif Berjalan -->
-            <div class="card p-6">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Pinjaman Aktif Berjalan</p>
-                  <h3 class="text-3xl font-extrabold text-primary-dark mt-1">Rp 1.000.000</h3>
-                </div>
-                <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">Angsuran ke-4/10</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-1">Sisa Pokok: <strong>Rp 1.500.000</strong> dari total Rp 2.500.000</p>
-              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mt-3">
-                <div class="h-full bg-primary-dark rounded-full" style="width: 40%;"></div>
-              </div>
-              <div class="flex justify-between text-xs text-slate-500 mt-2">
-                <span>Jatuh tempo: <strong class="text-slate-700">05 Jan 2027</strong></span>
-                <span>Progres Pelunasan: <strong class="text-primary-dark">40%</strong></span>
-              </div>
-            </div>
-
-            <!-- Daftar Antrean & Status Pengajuan Pinjaman -->
-            <div class="card p-6">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Daftar Antrean & Status Pengajuan Pinjaman</h3>
-              <p class="text-xs text-slate-400 mt-0.5 mb-4">Transparansi Persetujuan Admin, Ketua, dan Pencairan Kas</p>
-              <div class="overflow-x-auto">
-                <table class="w-full text-[11px] text-left">
-                  <thead class="bg-slate-50 text-slate-500 uppercase">
-                    <tr>
-                      <th class="px-2 py-2.5">No / Nama</th>
-                      <th class="px-2 py-2.5">Jenis & Jumlah</th>
-                      <th class="px-2 py-2.5">Approve Admin</th>
-                      <th class="px-2 py-2.5">Approve Ketua</th>
-                      <th class="px-2 py-2.5">Status Akhir</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100" id="tbodyAntrean"></tbody>
-                </table>
-              </div>
-              <div class="mt-4 bg-mint-soft/70 border border-emerald-100 rounded-xl p-3 text-xs text-primary-dark">
-                <strong>✔ Kas Koperasi Tersedia: Rp 8.100.000</strong><br />
-                Pencairan dilakukan setelah kedua persetujuan lengkap & dokumen terverifikasi.
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= 4. MENU RIWAYAT MUTASI ================= -->
-      <section id="tab-mutasi" class="space-y-6 hidden">
-        <div class="card p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600">Riwayat Mutasi Saldo & Transaksi</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Seluruh catatan dana masuk, iuran, angsuran, dan pencairan</p>
-            </div>
-            <button onclick="window.print()" class="text-xs font-semibold border border-slate-200 hover:bg-slate-50 px-3.5 py-2 rounded-lg">⬇ Cetak Mutasi (PDF)</button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
-                <tr>
-                  <th class="px-4 py-3 rounded-l-lg">Tanggal</th>
-                  <th class="px-4 py-3">Keterangan Transaksi</th>
-                  <th class="px-4 py-3">Kategori</th>
-                  <th class="px-4 py-3 text-right rounded-r-lg">Nominal</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100" id="tbodyMutasi"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= 5. MENU PROFIL ================= -->
-      <section id="tab-profil" class="space-y-6 hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="card p-6">
-            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-4">Kartu Anggota Digital & Data Pribadi</p>
-            <div class="bg-gradient-to-br from-primary-dark to-emerald-800 text-white rounded-2xl p-5 shadow-md">
-              <div class="flex justify-between items-start">
-                <div>
-                  <p class="text-[10px] uppercase tracking-widest text-emerald-200">Koperasi Simpan Pinjam</p>
-                  <h4 class="text-lg font-extrabold tracking-tight">KOPERASIKU</h4>
-                </div>
-                <div class="bg-white text-primary-dark text-xs font-bold px-2.5 py-1 rounded-lg">QR</div>
-              </div>
-              <div class="mt-6 flex justify-between items-end">
-                <div>
-                  <p class="text-xl font-extrabold">BUDI SANTOSO</p>
-                  <p class="text-xs text-emerald-100 mt-0.5">No. Anggota: KOP-001 • Aktif</p>
-                </div>
-                <div class="text-right">
-                  <p class="text-amber-300 font-extrabold text-lg">★ 4.8</p>
-                  <p class="text-[10px] text-emerald-100">Anggota Teladan</p>
-                </div>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-4 mt-5 text-sm">
-              <div><p class="text-[11px] text-slate-400">Nama Lengkap</p><p class="font-semibold">Budi Santoso</p></div>
-              <div><p class="text-[11px] text-slate-400">No. Anggota</p><p class="font-semibold">KOP-001</p></div>
-              <div><p class="text-[11px] text-slate-400">No. Telepon</p><p class="font-semibold">0856-4159-4659</p></div>
-              <div><p class="text-[11px] text-slate-400">Email</p><p class="font-semibold">budi.santoso@email.com</p></div>
-              <div class="col-span-2"><p class="text-[11px] text-slate-400">Alamat</p><p class="font-semibold">Jl. KH. Utsman Kangkung No. 12</p></div>
-            </div>
-          </div>
-
-          <div class="card p-6">
-            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Unduh Dokumen & Riwayat (PDF)</p>
-            <p class="text-xs text-slate-500 mt-0.5 mb-4">Unduh laporan resmi dalam format PDF untuk bukti keanggotaan:</p>
-            <div class="space-y-3">
-              <div class="flex items-center justify-between p-3.5 border border-slate-100 rounded-xl hover:bg-slate-50">
-                <div><p class="text-sm font-bold">Kartu Anggota Digital (PDF)</p><p class="text-xs text-slate-400">Resmi dengan identitas & rating</p></div>
-                <button onclick="window.print()" class="text-xs font-bold border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-white">⬇ Unduh PDF</button>
-              </div>
-              <div class="flex items-center justify-between p-3.5 border border-slate-100 rounded-xl hover:bg-slate-50">
-                <div><p class="text-sm font-bold">Riwayat Pembayaran Iuran</p><p class="text-xs text-slate-400">Pokok, Wajib, & Sukarela</p></div>
-                <button onclick="window.print()" class="text-xs font-bold border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-white">⬇ Unduh PDF</button>
-              </div>
-              <div class="flex items-center justify-between p-3.5 border border-slate-100 rounded-xl hover:bg-slate-50">
-                <div><p class="text-sm font-bold">Riwayat Angsuran Pinjaman</p><p class="text-xs text-slate-400">Detail pelunasan & sisa pokok</p></div>
-                <button onclick="window.print()" class="text-xs font-bold border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-white">⬇ Unduh PDF</button>
-              </div>
-              <div class="flex items-center justify-between p-3.5 border border-slate-100 rounded-xl hover:bg-slate-50">
-                <div><p class="text-sm font-bold">Riwayat Pengajuan Pinjaman</p><p class="text-xs text-slate-400">Status persetujuan & antrean</p></div>
-                <button onclick="window.print()" class="text-xs font-bold border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-white">⬇ Unduh PDF</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= 6. MENU BERITA ================= -->
-      <section id="tab-berita" class="space-y-6 hidden">
-        <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-2">
-            <button onclick="renderBerita('Semua')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-primary-dark text-white">Semua Berita</button>
-            <button onclick="renderBerita('Pesan Ketua')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Pesan Ketua</button>
-            <button onclick="renderBerita('Pengumuman Admin')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Pengumuman Admin</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="beritaList"></div>
-      </section>
+      <div id="mainContent" class="content"></div>
     </main>
   </div>
 
-  <!-- MODAL AJUKAN BAYAR IURAN -->
-  <div id="modalIuran" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="font-bold text-lg text-primary-dark">Ajukan Bayar Iuran</h3>
-        <button onclick="closeModal('modalIuran')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-      </div>
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Jenis Iuran</label>
-          <select id="inputJenisIuran" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2">
-            <option value="Iuran Wajib">Iuran Wajib (Rp 100.000)</option>
-            <option value="Iuran Sukarela">Iuran Sukarela</option>
-            <option value="Angsuran Pinjaman">Angsuran Pinjaman</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Nominal (Rp)</label>
-          <input type="number" id="inputNominalIuran" value="100000" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2" />
-        </div>
-        <button onclick="submitIuran()" class="w-full bg-primary-dark hover:bg-primary-mid text-white font-bold py-2.5 rounded-xl mt-2">
-          Kirim Pengajuan Pembayaran
-        </button>
-      </div>
-    </div>
-  </div>
+  <div id="toast" class="toast hidden"></div>
 
-  <script>
-    const fmt = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+  <!-- ================= FIREBASE SDK v10 (MODULE) ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // Data Transaksi & Simulasi
-    const iuranData = [
-      { tgl: '05 Des 2026', jenis: 'Iuran Wajib', periode: 'Desember 2026', nominal: 100000, metode: 'Transfer Mandiri', status: 'Berhasil (Lunas)' },
-      { tgl: '02 Des 2026', jenis: 'Iuran Sukarela', periode: 'Sukarela Des', nominal: 300000, metode: 'Transfer Mandiri', status: 'Berhasil (Lunas)' },
-      { tgl: '05 Nov 2026', jenis: 'Iuran Wajib', periode: 'November 2026', nominal: 100000, metode: 'Transfer Mandiri', status: 'Berhasil (Lunas)' },
-      { tgl: '05 Okt 2026', jenis: 'Iuran Wajib', periode: 'Oktober 2026', nominal: 100000, metode: 'Transfer Mandiri', status: 'Berhasil (Lunas)' },
-      { tgl: '14 Mar 2021', jenis: 'Iuran Pokok', periode: 'Pendaftaran', nominal: 500000, metode: 'Tunai', status: 'Berhasil (Lunas)' }
-    ];
+    // Konfigurasi Firebase KoperasiKu Anda
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuG52d2N6RYs651wkS3Iks4KmYuQyF8AQ",
+      authDomain: "koperasiku-5ca57.firebaseapp.com",
+      databaseURL: "https://koperasiku-5ca57-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "koperasiku-5ca57",
+      storageBucket: "koperasiku-5ca57.firebasestorage.app",
+      messagingSenderId: "533523636524",
+      appId: "1:533523636524:web:494392164f76d28cbc0c89",
+      measurementId: "G-Y8BZT2X9MG"
+    };
 
-    const antreanData = [
-      { no: 1, nama: 'Budi Santoso (Anda)', id: 'KOP-001', jenis: '💵 Uang', nominal: 5000000, admin: 'Disetujui', ketua: 'Disetujui', statusAkhir: 'Dibayarkan', badgeAkhir: 'bg-primary-dark text-white' },
-      { no: 2, nama: 'Ahmad F.', id: 'KOP-014', jenis: '📦 Barang', nominal: 5000000, admin: 'Disetujui', ketua: 'Menunggu', statusAkhir: 'Verifikasi Dokumen', badgeAkhir: 'bg-amber-100 text-amber-800' },
-      { no: 3, nama: 'Siti Aminah', id: 'KOP-032', jenis: '🏍️ Kendaraan', nominal: 2000000, admin: 'Disetujui', ketua: 'Menunggu', statusAkhir: 'Verifikasi Dokumen', badgeAkhir: 'bg-amber-100 text-amber-800' },
-      { no: 4, nama: 'Hendra', id: 'KOP-088', jenis: '💵 Uang', nominal: 4000000, admin: 'Proses', ketua: 'Menunggu', statusAkhir: 'Antrean Review', badgeAkhir: 'bg-slate-200 text-slate-700' }
-    ];
+    const app = initializeApp(firebaseConfig);
+    const rtdb = getDatabase(app);
+    const dbRef = ref(rtdb, 'koperasiku_web_db');
 
-    const mutasiData = [
-      { tgl: '05 Des 2026', ket: 'Pembayaran Iuran Wajib Desember', kat: 'Iuran Masuk', nominal: 100000, tipe: 'in' },
-      { tgl: '02 Des 2026', ket: 'Setoran Iuran Sukarela', kat: 'Simpanan', nominal: 300000, tipe: 'in' },
-      { tgl: '01 Des 2026', ket: 'Pembayaran Angsuran ke-4', kat: 'Angsuran', nominal: -275000, tipe: 'out' },
-      { tgl: '05 Nov 2026', ket: 'Pembayaran Iuran Wajib November', kat: 'Iuran Masuk', nominal: 100000, tipe: 'in' }
-    ];
+    const DB_KEY = 'koperasiku_db_v3';
 
-    const beritaData = [
-      { kat: 'Pesan Ketua', tgl: '15 Des 2026', judul: 'Agenda RAT Tahun Buku 2026 & Rencana Kenaikan Plafon Pinjaman', isi: 'Menjelang akhir tahun buku 2026, pengurus sedang merampungkan audit keuangan dan persiapan RAT.', penulis: 'Ketua Koperasi' },
-      { kat: 'Pengumuman Admin', tgl: '12 Des 2026', judul: 'Jadwal Pengambilan Sisa Hasil Usaha (SHU) Tahun Buku 2025', isi: 'Bagi anggota yang belum mencairkan SHU, silakan verifikasi nomor rekening pada menu Profil.', penulis: 'Admin Koperasi' },
-      { kat: 'Pengumuman Admin', tgl: '08 Des 2026', judul: 'Penyesuaian Jam Operasional Kantor Kas Akhir Tahun', isi: 'Pelayanan tatap muka disesuaikan mulai 24 Desember hingga 2 Januari 2027.', penulis: 'Admin Koperasi' },
-      { kat: 'Pesan Ketua', tgl: '24 Nov 2026', judul: 'Transparansi Laporan Keuangan Real-Time KoperasiKu', isi: 'Aplikasi KoperasiKu kini mendukung transparansi penuh kas masuk, kas keluar, dan antrean pinjaman.', penulis: 'Ketua Koperasi' }
-    ];
+    const defaultDB = {
+      params: {
+        bungaTahunan: 6.5,
+        biayaAdminPinjaman: 5000,
+        gajiAdminPerTrx: 1000
+      },
+      users: [
+        { id: 'U-001', noAnggota: 'KOP-001', name: 'Budi Santoso', email: 'budi.santoso@email.com', phone: '0812-3456-7890', password: 'password123', role: 'anggota', status: 'aktif', rating: 4.8, pokok: 500000, wajib: 1200000, sukarela: 2500000, photo: '' },
+        { id: 'U-002', noAnggota: 'KOP-ADM01', name: 'Hendra Nugroho, S.Kom.', email: 'admin@koperasiku.id', phone: '0857-9988-7766', password: 'password123', role: 'admin', status: 'aktif', rating: 4.9, pokok: 500000, wajib: 1000000, sukarela: 800000, photo: '' },
+        { id: 'U-003', noAnggota: 'KETUA-01', name: 'Drs. H. Ahmad Sunarto', email: 'ketua@koperasiku.id', phone: '0812-3456-7890', password: 'password123', role: 'ketua', status: 'aktif', rating: 5.0, pokok: 500000, wajib: 1500000, sukarela: 2000000, photo: '' },
+        { id: 'U-004', noAnggota: 'KOP-REG042', name: 'Rizky Amelia', email: 'rizky.amelia@email.com', phone: '0812-3456-7890', password: 'password123', role: 'calon', status: 'menunggu_ketua', pokok: 500000, wajib: 0, sukarela: 0, photo: '' }
+      ],
+      transactions: [
+        { id: 'TRX-1', userId: 'U-001', userName: 'Budi Santoso', type: 'Iuran Wajib', desc: 'Periode Desember 2026', amount: 100000, method: 'Transfer Mandiri', date: '2026-12-05', status: 'disetujui' },
+        { id: 'TRX-2', userId: 'U-001', userName: 'Budi Santoso', type: 'Iuran Sukarela', desc: 'Setoran akhir tahun', amount: 500000, method: 'Transfer Mandiri', date: '2026-12-28', status: 'disetujui' },
+        { id: 'TRX-3', userId: 'U-001', userName: 'Budi Santoso', type: 'Iuran Sukarela', desc: 'Tambahan tabungan', amount: 200000, method: 'Transfer Mandiri', date: '2026-12-29', status: 'menunggu_ketua' }
+      ],
+      loans: [
+        { id: 'LN-1', userId: 'U-001', userName: 'Budi Santoso', category: 'Pinjaman Uang', amount: 2500000, remaining: 1500000, tenor: 10, paidMonths: 4, monthly: 275000, date: '2026-08-01', status: 'aktif' },
+        { id: 'LN-2', userId: 'U-001', userName: 'Budi Santoso', category: 'Pinjaman Uang', amount: 5000000, remaining: 5000000, tenor: 12, paidMonths: 0, monthly: 443750, date: '2026-12-28', status: 'menunggu_ketua' }
+      ],
+      expenses: [
+        { id: 'EXP-1', desc: 'ATK & Fotokopi Rapat Pengurus', amount: 150000, date: '2026-12-20', status: 'disetujui' }
+      ],
+      orgStructure: [
+        { role: 'Ketua Pengawas', group: 'pengawas', name: 'H. Syamsul Maarif, S.E.', phone: '0811-2233-4455' },
+        { role: 'Anggota Pengawas', group: 'pengawas', name: 'Ir. Heru Prasetyo', phone: '0812-5566-7788' },
+        { role: 'Ketua Umum', group: 'ketua', name: 'Drs. H. Ahmad Sunarto', phone: '0812-3456-7890' },
+        { role: 'Wakil Ketua', group: 'pengurus', name: 'Bambang Sudjatmiko, M.M.', phone: '0813-1122-3344' },
+        { role: 'Sekretaris / Admin', group: 'pengurus', name: 'Hendra Nugroho, S.Kom.', phone: '0857-9988-7766' },
+        { role: 'Bendahara', group: 'pengurus', name: 'Siti Aminah, Ak.', phone: '0812-7766-5544' },
+        { role: 'Kepala Unit Pinjaman', group: 'pengurus', name: 'Rahmat Hidayat', phone: '0813-8899-0011' }
+      ],
+      news: [
+        { id: 'NW-1', title: 'Agenda RAT Tahun Buku 2026', date: '2026-12-15', body: 'Rapat Anggota Tahunan (RAT) akan dilaksanakan pada 15 Januari 2027 secara hybrid.' },
+        { id: 'NW-2', title: 'Pembayaran Iuran Wajib Desember', date: '2026-12-01', body: 'Batas pembayaran iuran wajib bulan Desember 2026 adalah tanggal 31 Desember 2026.' }
+      ]
+    };
 
-    let selectedKategori = 'Uang';
-    let selectedTenor = 12;
-    const RATE_ANNUAL = 0.065; // Perhitungan internal tetap 6,5% per tahun (tidak ditampilkan di UI)
-    const ADMIN_FEES = { Uang: 5000, Barang: 5000, Kendaraan: 15000 };
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || defaultDB;
+    let currentUser = null;
+    let currentTab = 'beranda';
+    let regPhotoBase64 = '';
+    let fbConnected = false;
 
-    function switchTab(tab) {
-      ['beranda', 'simpanan', 'pinjaman', 'mutasi', 'profil', 'berita'].forEach(t => {
-        document.getElementById('tab-' + t).classList.add('hidden');
-        const btn = document.getElementById('nav-' + t);
-        btn.classList.remove('tab-active');
-        btn.classList.add('tab-inactive');
-      });
-      document.getElementById('tab-' + tab).classList.remove('hidden');
-      const activeBtn = document.getElementById('nav-' + tab);
-      activeBtn.classList.remove('tab-inactive');
-      activeBtn.classList.add('tab-active');
+    // Sinkronisasi Real-Time Firebase
+    onValue(dbRef, (snapshot) => {
+      fbConnected = true;
+      const badge = document.getElementById('fbStatusBadge');
+      if (badge) { badge.className = 'badge badge-success'; badge.textContent = '● Firebase Online'; }
+      const topBadge = document.getElementById('topFbBadge');
+      if (topBadge) { topBadge.className = 'badge badge-success'; topBadge.textContent = '● Firebase Real-Time Online'; }
 
-      const titles = {
-        beranda: 'Halo, Budi Santoso',
-        simpanan: 'Simpanan & SHU Saya',
-        pinjaman: 'Pinjaman & Pembiayaan Saya',
-        mutasi: 'Riwayat Mutasi Saldo',
-        profil: 'Profil Anggota',
-        berita: 'Berita & Pengumuman Koperasi'
-      };
-      document.getElementById('pageTitle').textContent = titles[tab];
-    }
-
-    function setKategori(kat) {
-      selectedKategori = kat;
-      document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('cat-active'));
-      document.getElementById('cat-' + kat).classList.add('cat-active');
-      updateSimulasi();
-    }
-
-    function setTenor(t) {
-      selectedTenor = t;
-      document.querySelectorAll('.tenor-btn').forEach(btn => {
-        if (Number(btn.dataset.tenor) === t) {
-          btn.className = 'tenor-btn py-2 rounded-lg text-xs font-bold border border-emerald-900 bg-primary-dark text-white';
-        } else {
-          btn.className = 'tenor-btn py-2 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-50';
+      const val = snapshot.val();
+      if (val && val.users) {
+        db = val;
+        // Pastikan array tetap utuh
+        db.users = Array.isArray(db.users) ? db.users : Object.values(db.users || {});
+        db.transactions = Array.isArray(db.transactions) ? db.transactions : Object.values(db.transactions || {});
+        db.loans = Array.isArray(db.loans) ? db.loans : Object.values(db.loans || {});
+        db.expenses = Array.isArray(db.expenses) ? db.expenses : Object.values(db.expenses || {});
+        db.orgStructure = Array.isArray(db.orgStructure) ? db.orgStructure : Object.values(db.orgStructure || {});
+        db.news = Array.isArray(db.news) ? db.news : Object.values(db.news || {});
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        if (currentUser) {
+          const fresh = db.users.find(u => u.id === currentUser.id);
+          if (fresh) currentUser = fresh;
+          renderContent();
         }
+      } else {
+        // Seed data awal ke Firebase jika masih kosong
+        set(dbRef, db).catch(err => console.warn('Firebase seed error:', err));
+      }
+    }, (err) => {
+      console.warn('Firebase offline/rule denied:', err);
+      const badge = document.getElementById('fbStatusBadge');
+      if (badge) { badge.className = 'badge badge-danger'; badge.textContent = '● Mode Lokal'; }
+      const topBadge = document.getElementById('topFbBadge');
+      if (topBadge) { topBadge.className = 'badge badge-warning'; topBadge.textContent = '● Mode Offline (LocalStorage)'; }
+    });
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      set(dbRef, db).catch(err => {
+        console.warn('Gagal simpan ke Firebase (cek Rules database):', err);
       });
-      updateSimulasi();
     }
 
-    function updateSimulasi() {
-      const nom = Number(document.getElementById('simNominal').value);
-      const pokok = Math.round(nom / selectedTenor);
-      const keuntungan = Math.round((nom * RATE_ANNUAL) / 12);
-      const adminFee = ADMIN_FEES[selectedKategori] || 5000;
-      const totalBulanan = pokok + keuntungan;
-
-      document.getElementById('simNominalText').textContent = fmt(nom);
-      document.getElementById('simPokok').textContent = fmt(pokok) + ' / bulan';
-      document.getElementById('simKeuntungan').textContent = fmt(keuntungan) + ' / bulan';
-      document.getElementById('simAdminLabel').textContent = selectedKategori;
-      document.getElementById('simAdmin').textContent = fmt(adminFee);
-      document.getElementById('simTotal').textContent = fmt(totalBulanan) + ' / bulan';
+    function fmtRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+    function initials(name) { return (name || 'K').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
-    function downloadSuratPernyataan() {
-      const nom = Number(document.getElementById('simNominal').value);
-      const adminFee = ADMIN_FEES[selectedKategori] || 5000;
-      const keuntungan = Math.round((nom * RATE_ANNUAL) / 12);
-      const pokok = Math.round(nom / selectedTenor);
-      const total = pokok + keuntungan;
-
-      const isi = `SURAT PERNYATAAN PEMINJAMAN
-KOPERASI SIMPAN PINJAM KOPERASIKU
-==========================================
-
-Yang bertanda tangan di bawah ini:
-Nama Anggota   : Budi Santoso
-No. Anggota    : KOP-001
-Alamat         : Jl. KH. Utsman Kangkung No. 12
-
-Menyatakan mengajukan peminjaman pada KoperasiKu dengan rincian:
-Kategori Pinjaman    : ${selectedKategori}
-Nominal Pinjaman     : ${fmt(nom)}
-Tenor / Jangka Waktu : ${selectedTenor} Bulan
-Angsuran Pokok       : ${fmt(pokok)} / bulan
-Keuntungan Koperasi  : ${fmt(keuntungan)} / bulan
-Total Angsuran       : ${fmt(total)} / bulan
-Biaya Administrasi   : ${fmt(adminFee)} (dibayar satu kali)
-
-Demikian surat pernyataan ini dibuat dengan sebenar-benarnya untuk diproses oleh Admin dan Ketua Koperasi.
-
-...................., 29 Desember 2026
-Yang Menyatakan,
-
-(Meterai Rp 10.000)
-
-Budi Santoso (KOP-001)`;
-
-      const blob = new Blob([isi], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Surat_Pernyataan_Pinjaman_KOP-001_${selectedKategori}.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function submitPinjaman(e) {
-      e.preventDefault();
-      const nom = Number(document.getElementById('simNominal').value);
-      const icon = selectedKategori === 'Uang' ? '💵' : (selectedKategori === 'Barang' ? '📦' : '🏍️');
-      antreanData.unshift({
-        no: antreanData.length + 1,
-        nama: 'Budi Santoso (Anda)',
-        id: 'KOP-001',
-        jenis: `${icon} ${selectedKategori}`,
-        nominal: nom,
-        admin: 'Proses',
-        ketua: 'Menunggu',
-        statusAkhir: 'Verifikasi Dokumen',
-        badgeAkhir: 'bg-amber-100 text-amber-800'
-      });
-      renderAntrean();
-      alert(`Pengajuan pinjaman ${selectedKategori} sebesar ${fmt(nom)} (${selectedTenor} bulan) berhasil dikirim! Status masuk ke tahap Verifikasi Dokumen.`);
-    }
-
-    function renderIuranTable(filter) {
-      const tbody = document.getElementById('tbodyIuran');
-      const rows = filter === 'Semua' ? iuranData : iuranData.filter(d => d.jenis === filter);
-      tbody.innerHTML = rows.map(r => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-3 font-medium">${r.tgl}</td>
-          <td class="px-4 py-3">${r.jenis}</td>
-          <td class="px-4 py-3 text-slate-500">${r.periode}</td>
-          <td class="px-4 py-3 font-bold">${fmt(r.nominal)}</td>
-          <td class="px-4 py-3 text-slate-500">${r.metode}</td>
-          <td class="px-4 py-3"><span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">${r.status}</span></td>
-        </tr>`).join('');
-    }
-
-    function renderAntrean() {
-      const badgeStatus = s => {
-        if (s === 'Disetujui') return 'bg-emerald-100 text-emerald-800';
-        if (s === 'Proses') return 'bg-blue-100 text-blue-800';
-        return 'bg-amber-50 text-amber-700';
+    // EXPOSE FUNGSI KE GLOBAL WINDOW AGAR BISA DIPANGGIL DARI ONCLICK HTML
+    window.showAuthTab = function(tab) {
+      document.getElementById('loginView').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerView').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('forgotView').classList.toggle('hidden', tab !== 'forgot');
+    };
+    window.fillDemo = function(email) {
+      document.getElementById('loginIdentifier').value = email;
+      document.getElementById('loginPassword').value = 'password123';
+    };
+    window.previewRegPhoto = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        regPhotoBase64 = ev.target.result;
+        document.getElementById('regPhotoPreview').src = regPhotoBase64;
+        document.getElementById('regPhotoPreviewWrap').classList.remove('hidden');
       };
-      document.getElementById('tbodyAntrean').innerHTML = antreanData.map((a, idx) => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-2 py-3"><p class="font-bold text-slate-800">${idx + 1}. ${a.nama}</p><p class="text-[10px] text-slate-400">${a.id}</p></td>
-          <td class="px-2 py-3"><p class="font-semibold">${a.jenis}</p><p class="text-[10px] text-slate-500">${fmt(a.nominal)}</p></td>
-          <td class="px-2 py-3"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${badgeStatus(a.admin)}">${a.admin}</span></td>
-          <td class="px-2 py-3"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${badgeStatus(a.ketua)}">${a.ketua}</span></td>
-          <td class="px-2 py-3"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${a.badgeAkhir}">${a.statusAkhir}</span></td>
-        </tr>`).join('');
+      reader.readAsDataURL(file);
+    };
+    window.handleForgot = function() {
+      const val = document.getElementById('forgotInput').value.trim();
+      if (!val) return showToast('Masukkan email atau nomor HP terlebih dahulu.');
+      showToast('Tautan reset password telah dikirim ke ' + val);
+      window.showAuthTab('login');
+    };
+    window.logout = function() {
+      currentUser = null;
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('pendingScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.add('hidden');
+      window.showAuthTab('login');
+    };
+    window.switchTab = function(id) {
+      currentTab = id;
+      renderSidebar();
+      renderContent();
+    };
+    window.calcLoan = function() {
+      const r = document.getElementById('loanRange');
+      const tn = document.getElementById('loanTenor');
+      if (!r || !tn) return;
+      const amt = Number(r.value);
+      const tenor = Number(tn.value);
+      document.getElementById('loanValTxt').textContent = fmtRp(amt);
+      const pokokBln = Math.round(amt / tenor);
+      const bungaBln = Math.round((amt * (db.params.bungaTahunan / 100)) / 12);
+      const totalBln = pokokBln + bungaBln;
+      document.getElementById('loanPreview').innerHTML = `
+        <div class="flex justify-between text-xs"><span>Angsuran Pokok/bln</span><strong>${fmtRp(pokokBln)}</strong></div>
+        <div class="flex justify-between text-xs mt-2"><span>Bagi Hasil / Bunga (6,5%/thn)</span><strong>${fmtRp(bungaBln)}</strong></div>
+        <div class="flex justify-between text-xs mt-2"><span>Biaya Admin (sekali bayar)</span><strong>${fmtRp(db.params.biayaAdminPinjaman)}</strong></div>
+        <hr style="border:none;border-top:1px solid #cce0d4;margin:8px 0;">
+        <div class="flex justify-between font-bold"><span>Total Angsuran/bln</span><span style="color:var(--primary);">${fmtRp(totalBln)}</span></div>
+      `;
+    };
+    window.submitIuran = function(e) {
+      e.preventDefault();
+      db.transactions.unshift({
+        id: 'TRX-' + Date.now(), userId: currentUser.id, userName: currentUser.name,
+        type: document.getElementById('iuranType').value, desc: document.getElementById('iuranDesc').value,
+        amount: Number(document.getElementById('iuranAmount').value), method: 'Transfer Bank',
+        date: new Date().toISOString().slice(0, 10), status: 'menunggu_admin'
+      });
+      saveDB(); showToast('Pengajuan iuran terkirim ke Admin!'); renderContent();
+    };
+    window.submitPinjaman = function(e) {
+      e.preventDefault();
+      const amt = Number(document.getElementById('loanRange').value);
+      const tenor = Number(document.getElementById('loanTenor').value);
+      const monthly = Math.round(amt / tenor) + Math.round((amt * (db.params.bungaTahunan / 100)) / 12);
+      db.loans.unshift({
+        id: 'LN-' + Date.now(), userId: currentUser.id, userName: currentUser.name,
+        category: document.getElementById('loanCat').value, amount: amt, remaining: amt,
+        tenor, paidMonths: 0, monthly, date: new Date().toISOString().slice(0, 10), status: 'menunggu_admin'
+      });
+      saveDB(); showToast('Pengajuan pinjaman terkirim ke Admin!'); renderContent();
+    };
+    window.approveUser = function(id, isKetua) {
+      const u = db.users.find(x => x.id === id);
+      if (!u) return;
+      if (isKetua) { u.status = 'aktif'; u.role = 'anggota'; u.noAnggota = 'KOP-' + Math.floor(100 + Math.random() * 899); showToast(`${u.name} resmi aktif (${u.noAnggota})!`); }
+      else { u.status = 'menunggu_ketua'; showToast(`${u.name} diteruskan ke Ketua Koperasi.`); }
+      saveDB(); renderContent();
+    };
+    window.rejectUser = function(id) {
+      const u = db.users.find(x => x.id === id);
+      if (u) { u.status = 'ditolak'; saveDB(); showToast('Pendaftaran ditolak.'); renderContent(); }
+    };
+    window.approveTrx = function(id, isKetua) {
+      const x = db.transactions.find(t => t.id === id);
+      if (!x) return;
+      if (isKetua) {
+        x.status = 'disetujui';
+        const u = db.users.find(user => user.id === x.userId);
+        if (u) { if (x.type.includes('Wajib')) u.wajib = (u.wajib || 0) + x.amount; else u.sukarela = (u.sukarela || 0) + x.amount; }
+        showToast('Iuran disetujui & saldo otomatis bertambah!');
+      } else { x.status = 'menunggu_ketua'; showToast('Iuran diverifikasi Admin & diteruskan ke Ketua.'); }
+      saveDB(); renderContent();
+    };
+    window.approveLoan = function(id, isKetua) {
+      const l = db.loans.find(x => x.id === id);
+      if (l) { l.status = isKetua ? 'aktif' : 'menunggu_ketua'; saveDB(); showToast(isKetua ? 'Pinjaman disetujui & aktif!' : 'Pinjaman diverifikasi Admin.'); renderContent(); }
+    };
+    window.updateOrg = function(e) {
+      e.preventDefault();
+      const role = document.getElementById('orgRole').value;
+      const item = db.orgStructure.find(o => o.role === role);
+      if (item) { item.name = document.getElementById('orgName').value.trim(); item.phone = document.getElementById('orgPhone').value.trim(); saveDB(); showToast(`Data ${role} diperbarui & tersinkronisasi!`); renderContent(); }
+    };
+    window.addExpense = function(e) {
+      e.preventDefault();
+      db.expenses.unshift({ id: 'EXP-' + Date.now(), desc: document.getElementById('expDesc').value.trim(), amount: Number(document.getElementById('expAmt').value), date: new Date().toISOString().slice(0, 10), status: 'disetujui' });
+      saveDB(); showToast('Pengeluaran berhasil dicatat!'); renderContent();
+    };
+    window.addNews = function(e) {
+      e.preventDefault();
+      db.news.unshift({ id: 'NW-' + Date.now(), title: document.getElementById('newsTitle').value.trim(), body: document.getElementById('newsBody').value.trim(), date: new Date().toISOString().slice(0, 10) });
+      saveDB(); showToast('Berita diterbitkan!'); renderContent();
+    };
+    window.exportToExcel = function() {
+      const rows = db.users.filter(u => u.status === 'aktif').map(u => ({
+        No_Anggota: u.noAnggota, Nama: u.name, Email: u.email, Telepon: u.phone,
+        Pokok: u.pokok, Wajib: u.wajib, Sukarela: u.sukarela, Total_Simpanan: (u.pokok || 0) + (u.wajib || 0) + (u.sukarela || 0)
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data Anggota');
+      XLSX.writeFile(wb, 'KoperasiKu_Data_Anggota.xlsx');
+      showToast('File Excel berhasil diunduh!');
+    };
+    window.importExcel = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const wb = XLSX.read(ev.target.result, { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        showToast(`Berhasil membaca ${rows.length} baris dari Excel!`);
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    // LOGIN & REGISTER HANDLERS
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const idf = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+      const pwd = document.getElementById('loginPassword').value;
+      const user = db.users.find(u => (u.email.toLowerCase() === idf || u.phone === idf) && u.password === pwd);
+      if (!user) return showToast('Email/No. HP atau kata sandi salah!');
+      currentUser = user;
+      enterPortal();
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const newUser = {
+        id: 'U-' + Date.now(),
+        noAnggota: 'KOP-REG' + Math.floor(100 + Math.random() * 900),
+        name: document.getElementById('regName').value.trim(),
+        phone: document.getElementById('regPhone').value.trim(),
+        email: document.getElementById('regEmail').value.trim(),
+        password: document.getElementById('regPassword').value,
+        role: 'calon', status: 'menunggu_admin', rating: 4.5,
+        pokok: Number(document.getElementById('regPokok').value) || 500000, wajib: 0, sukarela: 0, photo: regPhotoBase64
+      };
+      db.users.push(newUser);
+      saveDB();
+      currentUser = newUser;
+      showToast('Pendaftaran berhasil dikirim ke Firebase! Menunggu verifikasi Admin.');
+      enterPortal();
+    });
+
+    function enterPortal() {
+      document.getElementById('authScreen').classList.add('hidden');
+      if (currentUser.role === 'calon' || currentUser.status !== 'aktif') {
+        document.getElementById('pendingScreen').classList.remove('hidden');
+        document.getElementById('appScreen').classList.add('hidden');
+        const s = currentUser.status;
+        document.getElementById('pendingBody').innerHTML = `
+          <div class="mb-4"><div class="font-bold">Selamat Datang, ${currentUser.name} (${currentUser.noAnggota})</div><div class="mt-2"><span class="badge badge-warning">STATUS: ${s.replace('_', ' ').toUpperCase()}</span></div></div>
+          <div class="stepper">
+            <div class="step-item"><div class="step-dot done">✓</div><div><div class="font-semibold">Pendaftaran Diterima</div><div class="text-xs text-muted">Data & Pas Foto lengkap (tanpa NIK/KTP)</div></div></div>
+            <div class="step-item"><div class="step-dot ${s === 'menunggu_admin' ? 'active' : 'done'}">${s === 'menunggu_admin' ? '2' : '✓'}</div><div><div class="font-semibold">Verifikasi Admin</div><div class="text-xs text-muted">${s === 'menunggu_admin' ? 'Sedang diperiksa Admin' : 'Berkas valid & disetujui Admin'}</div></div></div>
+            <div class="step-item"><div class="step-dot ${s === 'menunggu_ketua' ? 'active' : (s === 'aktif' ? 'done' : '')}">${s === 'aktif' ? '✓' : '3'}</div><div><div class="font-semibold">Persetujuan Ketua</div><div class="text-xs text-muted">${s === 'menunggu_ketua' ? 'Menunggu review Ketua Umum' : 'Otomatis setelah verifikasi Admin'}</div></div></div>
+            <div class="step-item"><div class="step-dot">4</div><div><div class="font-semibold">Akun Aktif & Nomor Anggota Terbit</div><div class="text-xs text-muted">Simpanan Pokok Awal ${fmtRp(currentUser.pokok)} otomatis tercatat</div></div></div>
+          </div>`;
+        return;
+      }
+      document.getElementById('pendingScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('sidebarRoleBadge').textContent = currentUser.role.toUpperCase();
+      document.getElementById('sidebarUserName').textContent = currentUser.name;
+      document.getElementById('sidebarUserSub').textContent = `${currentUser.noAnggota} • ${currentUser.role === 'anggota' ? '★ ' + currentUser.rating : 'Aktif'}`;
+      document.getElementById('sidebarAvatar').textContent = initials(currentUser.name);
+      currentTab = 'beranda';
+      renderSidebar();
+      renderContent();
     }
 
-    function renderMutasi() {
-      document.getElementById('tbodyMutasi').innerHTML = mutasiData.map(m => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-3">${m.tgl}</td>
-          <td class="px-4 py-3 font-medium">${m.ket}</td>
-          <td class="px-4 py-3 text-slate-500">${m.kat}</td>
-          <td class="px-4 py-3 text-right font-bold ${m.tipe === 'in' ? 'text-emerald-700' : 'text-rose-600'}">
-            ${m.tipe === 'in' ? '+' : ''}${fmt(m.nominal)}
-          </td>
-        </tr>`).join('');
+    const MENUS = {
+      anggota: [
+        { id: 'beranda', label: 'Beranda', icon: '🏠' },
+        { id: 'simpanan', label: 'Simpanan & Iuran Saya', icon: '💰' },
+        { id: 'pinjaman', label: 'Pinjaman & Simulasi', icon: '🧮' },
+        { id: 'mutasi', label: 'Riwayat Mutasi', icon: '🔄' },
+        { id: 'struktur', label: 'Struktur Pengurus', icon: '👥' },
+        { id: 'profil', label: 'Profil Anggota', icon: '🪪' },
+        { id: 'berita', label: 'Berita & RAT', icon: '📰' }
+      ],
+      admin: [
+        { id: 'beranda', label: 'Ringkasan Dashboard', icon: '📊' },
+        { id: 'kelola_simpanan', label: 'Kelola Simpanan & Iuran', icon: '💰' },
+        { id: 'approval_admin', label: 'Verifikasi Pinjaman & Calon', icon: '✅' },
+        { id: 'pengeluaran', label: 'Pengeluaran & Gaji Admin', icon: '💸' },
+        { id: 'data_anggota', label: 'Data Anggota', icon: '👥' },
+        { id: 'struktur', label: 'Struktur Pengurus', icon: '🏛️' },
+        { id: 'berita', label: 'Kelola Berita', icon: '📰' }
+      ],
+      ketua: [
+        { id: 'beranda', label: 'Ringkasan Dashboard', icon: '📊' },
+        { id: 'approval_ketua', label: 'Persetujuan Ketua', icon: '✅' },
+        { id: 'data_anggota', label: 'Monitoring Anggota & RAT', icon: '👥' },
+        { id: 'keuangan', label: 'Keuangan & Laba (SHU)', icon: '📈' },
+        { id: 'struktur', label: 'Struktur Pengurus', icon: '🏛️' },
+        { id: 'berita', label: 'Kelola Berita', icon: '📰' }
+      ]
+    };
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = (MENUS[currentUser.role] || []).map(m => `
+        <button class="nav-item ${currentTab === m.id ? 'active' : ''}" onclick="switchTab('${m.id}')">
+          <span class="flex items-center gap-2"><span>${m.icon}</span><span class="label-hide">${m.label}</span></span>
+        </button>`).join('');
     }
 
-    function renderBerita(filter) {
-      const list = filter === 'Semua' ? beritaData : beritaData.filter(b => b.kat === filter);
-      document.getElementById('beritaList').innerHTML = list.map(b => `
-        <article class="card p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex justify-between items-center text-[11px] mb-2">
-              <span class="font-bold px-2.5 py-0.5 rounded-full ${b.kat === 'Pesan Ketua' ? 'bg-emerald-100 text-primary-dark' : 'bg-amber-100 text-amber-800'}">${b.kat}</span>
-              <span class="text-slate-400">${b.tgl}</span>
+    function getTotals() {
+      const activeUsers = db.users.filter(u => u.status === 'aktif');
+      const totalSimpanan = activeUsers.reduce((s, u) => s + (u.pokok || 0) + (u.wajib || 0) + (u.sukarela || 0), 0);
+      const totalPiutang = db.loans.filter(l => l.status === 'aktif').reduce((s, l) => s + (l.remaining || 0), 0);
+      const totalExpense = db.expenses.filter(e => e.status === 'disetujui').reduce((s, e) => s + (e.amount || 0), 0);
+      const kasTersedia = totalSimpanan - totalPiutang - totalExpense;
+      const trxApprovedCount = db.transactions.filter(t => t.status === 'disetujui').length;
+      return { activeUsers, totalSimpanan, totalPiutang, kasTersedia, totalExpense, trxApprovedCount, gajiAdmin: trxApprovedCount * db.params.gajiAdminPerTrx };
+    }
+
+    function renderContent() {
+      const c = document.getElementById('mainContent');
+      const title = document.getElementById('pageTitle');
+      const sub = document.getElementById('pageSubtitle');
+      const t = getTotals();
+
+      if (currentTab === 'beranda') {
+        title.textContent = `Halo, ${currentUser.name}`;
+        sub.textContent = `${currentUser.noAnggota} • Peran: ${currentUser.role.toUpperCase()} • Sinkronisasi Firebase Real-Time`;
+        c.innerHTML = `
+          <div class="grid-sidebar-right mb-4">
+            <div class="card card-hero">
+              <div class="text-xs" style="opacity:0.85;">TOTAL ASET KOPERASIKU (Transparansi Real-Time)</div>
+              <div style="font-size:28px;font-weight:800;margin:6px 0;">${fmtRp(t.totalSimpanan)}</div>
+              <div class="flex gap-4 mt-2 text-xs" style="opacity:0.9;">
+                <span>Kas Tersedia: <strong>${fmtRp(t.kasTersedia)}</strong></span><span>•</span><span>Dana Dipinjam: <strong>${fmtRp(t.totalPiutang)}</strong></span>
+              </div>
+              <div class="mt-3 text-xs" style="opacity:0.85;">👥 ${t.activeUsers.length} Anggota Aktif &nbsp;|&nbsp; 💼 Gaji Admin Terhitung: ${fmtRp(t.gajiAdmin)}</div>
             </div>
-            <h4 class="font-bold text-base text-slate-800 leading-snug">${b.judul}</h4>
-            <p class="text-xs text-slate-500 mt-2 leading-relaxed">${b.isi}</p>
+            <div class="card">
+              <div class="text-xs text-muted font-semibold">ESTIMASI BUNGA & SHU</div>
+              <div style="font-size:22px;font-weight:800;color:var(--primary);margin:6px 0;">${db.params.bungaTahunan}% / Tahun</div>
+              <div class="text-sm text-muted">Biaya Admin Pinjaman: <strong>${fmtRp(db.params.biayaAdminPinjaman)}</strong></div>
+              <div class="text-sm text-muted mt-2">Insentif Admin: <strong>${fmtRp(db.params.gajiAdminPerTrx)} / transaksi</strong></div>
+            </div>
           </div>
-          <p class="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100">Oleh: <strong class="text-slate-600">${b.penulis}</strong></p>
-        </article>`).join('');
-    }
+          <div class="grid-2">
+            <div class="card">
+              <div class="text-xs text-muted font-semibold">Saldo Simpanan Saya</div>
+              <div style="font-size:24px;font-weight:800;margin:6px 0;">${fmtRp((currentUser.pokok||0)+(currentUser.wajib||0)+(currentUser.sukarela||0))}</div>
+              <div class="text-xs text-muted">Pokok: ${fmtRp(currentUser.pokok)} • Wajib: ${fmtRp(currentUser.wajib)} • Sukarela: ${fmtRp(currentUser.sukarela)}</div>
+              ${currentUser.role === 'anggota' ? `<button class="btn btn-primary w-full mt-3" onclick="switchTab('simpanan')">+ Ajukan Bayar Iuran</button>` : ''}
+            </div>
+            <div class="card">
+              <div class="text-xs text-muted font-semibold">Ringkasan Antrean Persetujuan</div>
+              <div class="mt-2 flex flex-col gap-2 text-sm">
+                <div class="flex justify-between"><span>Calon Anggota Baru</span><span class="badge badge-warning">${db.users.filter(u => u.role === 'calon' && u.status !== 'aktif').length}</span></div>
+                <div class="flex justify-between"><span>Iuran Menunggu</span><span class="badge badge-warning">${db.transactions.filter(x => x.status !== 'disetujui' && x.status !== 'ditolak').length}</span></div>
+                <div class="flex justify-between"><span>Pinjaman Menunggu</span><span class="badge badge-warning">${db.loans.filter(x => x.status === 'menunggu_admin' || x.status === 'menunggu_ketua').length}</span></div>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
-    function submitIuran() {
-      const jenis = document.getElementById('inputJenisIuran').value;
-      const nom = Number(document.getElementById('inputNominalIuran').value);
-      iuranData.unshift({ tgl: '29 Des 2026', jenis, periode: 'Desember 2026', nominal: nom, metode: 'Transfer Bank', status: 'Menunggu Verifikasi' });
-      renderIuranTable('Semua');
-      closeModal('modalIuran');
-      alert(`Pengajuan pembayaran ${jenis} sebesar ${fmt(nom)} berhasil dicatat!`);
-    }
+      if (currentTab === 'simpanan') {
+        title.textContent = 'Simpanan & Pembayaran Iuran'; sub.textContent = 'Ajukan pembayaran iuran baru & pantau status persetujuan';
+        const myTrx = db.transactions.filter(x => x.userId === currentUser.id);
+        c.innerHTML = `
+          <div class="grid-3 mb-4">
+            <div class="card"><div class="text-xs text-muted">Simpanan Pokok</div><div style="font-size:20px;font-weight:800;">${fmtRp(currentUser.pokok)}</div></div>
+            <div class="card"><div class="text-xs text-muted">Simpanan Wajib</div><div style="font-size:20px;font-weight:800;">${fmtRp(currentUser.wajib)}</div></div>
+            <div class="card"><div class="text-xs text-muted">Simpanan Sukarela</div><div style="font-size:20px;font-weight:800;">${fmtRp(currentUser.sukarela)}</div></div>
+          </div>
+          <div class="grid-sidebar-right">
+            <div class="card"><h4 class="mb-2">Riwayat Pembayaran Iuran</h4><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${myTrx.map(x => `<tr><td>${x.date}</td><td>${x.type}<div class="text-xs text-muted">${x.desc}</div></td><td>${fmtRp(x.amount)}</td><td><span class="badge ${x.status === 'disetujui' ? 'badge-success' : 'badge-warning'}">${x.status.replace('_',' ')}</span></td></tr>`).join('') || '<tr><td colspan="4" class="text-muted">Belum ada transaksi.</td></tr>'}</tbody></table></div></div>
+            <div class="card"><h4 class="mb-2">Ajukan Pembayaran Iuran Baru</h4><form onsubmit="submitIuran(event)"><div class="form-group"><label class="form-label">Jenis Iuran</label><select id="iuranType" class="form-control"><option value="Iuran Wajib">Iuran Wajib (Rp 100.000)</option><option value="Iuran Sukarela">Iuran Sukarela</option></select></div><div class="form-group"><label class="form-label">Nominal (Rp)</label><input type="number" id="iuranAmount" class="form-control" value="100000" required /></div><div class="form-group"><label class="form-label">Keterangan</label><input type="text" id="iuranDesc" class="form-control" placeholder="Periode / catatan" required /></div><button class="btn btn-primary w-full">Kirim Pengajuan Iuran</button></form></div>
+          </div>`;
+        return;
+      }
 
-    // Fungsi Keluar & Masuk kembali
-    function logoutApp() {
-      if (confirm('Apakah Anda yakin ingin keluar dari halaman anggota KoperasiKu?')) {
-        document.getElementById('appShell').classList.add('hidden');
-        const login = document.getElementById('loginScreen');
-        login.classList.remove('hidden');
-        login.classList.add('flex');
+      if (currentTab === 'pinjaman') {
+        title.textContent = 'Simulasi & Pengajuan Pinjaman'; sub.textContent = 'Bunga koperasi 6,5% / tahun • Persetujuan ganda Admin → Ketua';
+        const myLoans = db.loans.filter(l => l.userId === currentUser.id);
+        c.innerHTML = `<div class="grid-sidebar-right"><div class="card"><h4 class="mb-3">Formulir Simulasi & Pengajuan Baru</h4><form onsubmit="submitPinjaman(event)"><div class="form-group"><label class="form-label">Kategori</label><select id="loanCat" class="form-control"><option>Pinjaman Uang</option><option>Pinjaman Barang</option><option>Kendaraan</option></select></div><div class="form-group"><label class="form-label">Jumlah Pinjaman: <strong id="loanValTxt">Rp 5.000.000</strong></label><input type="range" id="loanRange" min="1000000" max="15000000" step="500000" value="5000000" class="w-full" oninput="calcLoan()" /></div><div class="form-group"><label class="form-label">Tenor (Bulan)</label><select id="loanTenor" class="form-control" onchange="calcLoan()"><option value="6">6 Bulan</option><option value="12" selected>12 Bulan</option><option value="18">18 Bulan</option><option value="24">24 Bulan</option></select></div><div id="loanPreview" class="card mb-3" style="background:var(--primary-light);border:none;"></div><button class="btn btn-primary w-full">Kirim Pengajuan Pinjaman Resmi</button></form></div><div class="card"><h4 class="mb-2">Pinjaman & Antrean Saya</h4>${myLoans.map(l => `<div style="border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:10px;"><div class="flex justify-between"><strong>${l.category}</strong><span class="badge ${l.status==='aktif'?'badge-success':'badge-warning'}">${l.status.replace('_',' ')}</span></div><div class="font-bold mt-2">${fmtRp(l.amount)} (${l.tenor} bln)</div><div class="text-xs text-muted">Sisa Pokok: ${fmtRp(l.remaining)} • Angsuran: ${fmtRp(l.monthly)}/bln</div></div>`).join('') || '<p class="text-sm text-muted">Belum ada pinjaman.</p>'}</div></div>`;
+        window.calcLoan();
+        return;
+      }
+
+      if (currentTab === 'mutasi') {
+        title.textContent = 'Riwayat Mutasi Saldo'; sub.textContent = 'Seluruh transaksi masuk & angsuran terverifikasi';
+        const myTrx = db.transactions.filter(x => x.userId === currentUser.id);
+        c.innerHTML = `<div class="card"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${myTrx.map(x => `<tr><td>${x.date}</td><td>${x.desc}</td><td>${x.type}</td><td class="font-bold">${fmtRp(x.amount)}</td><td><span class="badge badge-success">${x.status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (currentTab === 'struktur') {
+        title.textContent = 'Struktur Organisasi & Pengurus Koperasi'; sub.textContent = 'Tersinkronisasi real-time di halaman Anggota, Admin, dan Ketua';
+        const pengawas = db.orgStructure.filter(o => o.group === 'pengawas');
+        const ketua = db.orgStructure.find(o => o.group === 'ketua');
+        const pengurus = db.orgStructure.filter(o => o.group === 'pengurus');
+        c.innerHTML = `<div class="card" style="text-align:center;"><div class="org-top">RAPAT ANGGOTA TAHUNAN (RAT)</div>${ketua ? `<div class="org-ketua"><div class="badge badge-gold mb-2">KETUA UMUM</div><div class="font-bold" style="font-size:16px;">${ketua.name}</div><div class="text-sm text-muted">📞 ${ketua.phone}</div></div>` : ''}<div class="grid-2 mb-4" style="text-align:left;">${pengawas.map(p => `<div class="org-card"><div class="text-xs text-muted font-semibold">DEWAN PENGAWAS • ${p.role}</div><div class="font-bold">${p.name}</div><div class="text-xs text-muted">📞 ${p.phone}</div></div>`).join('')}</div><div class="grid-4" style="text-align:left;">${pengurus.map(p => `<div class="org-card"><div class="text-xs text-muted font-semibold">${p.role.toUpperCase()}</div><div class="font-bold">${p.name}</div><div class="text-xs text-muted">📞 ${p.phone}</div></div>`).join('')}</div></div>${currentUser.role === 'admin' ? `<div class="card mt-4"><h4 class="mb-2">⚙️ Form Input / Update Pengurus (Mode Admin)</h4><form class="grid-4" style="align-items:end;" onsubmit="updateOrg(event)"><div><label class="form-label">Jabatan</label><select id="orgRole" class="form-control">${db.orgStructure.map(o => `<option value="${o.role}">${o.role}</option>`).join('')}</select></div><div><label class="form-label">Nama Lengkap</label><input id="orgName" class="form-control" required /></div><div><label class="form-label">No. HP / WhatsApp</label><input id="orgPhone" class="form-control" required /></div><button class="btn btn-primary">Simpan Perubahan</button></form></div>` : ''}`;
+        return;
+      }
+
+      if (currentTab === 'profil') {
+        title.textContent = 'Profil Anggota & Kartu Digital'; sub.textContent = 'Identitas resmi anggota KoperasiKu';
+        c.innerHTML = `<div class="grid-2"><div class="card card-hero"><div class="flex justify-between items-center"><div><div class="text-xs" style="opacity:0.85;">KARTU ANGGOTA DIGITAL</div><div style="font-size:20px;font-weight:800;margin-top:8px;">${currentUser.name.toUpperCase()}</div><div class="text-sm" style="opacity:0.9;">No. Anggota: ${currentUser.noAnggota}</div><div class="badge badge-gold mt-3">★ ${currentUser.rating} / 5.0 (Anggota Aktif)</div></div><div style="background:#fff;color:#14432a;padding:10px;border-radius:8px;font-weight:800;font-size:11px;text-align:center;">QR<br>${currentUser.noAnggota}</div></div></div><div class="card"><h4 class="mb-2">Data Akun & Kontak</h4><p class="text-sm"><strong>Email:</strong> ${currentUser.email}</p><p class="text-sm mt-2"><strong>Telepon:</strong> ${currentUser.phone}</p><p class="text-sm mt-2"><strong>Status:</strong> <span class="badge badge-success">${currentUser.status.toUpperCase()}</span></p></div></div>`;
+        return;
+      }
+
+      if (currentTab === 'berita') {
+        title.textContent = 'Berita & Pengumuman RAT'; sub.textContent = 'Informasi resmi dari pengurus KoperasiKu';
+        c.innerHTML = `${(currentUser.role === 'admin' || currentUser.role === 'ketua') ? `<div class="card mb-4"><h4 class="mb-2">Tambah Berita Baru</h4><form onsubmit="addNews(event)"><div class="form-group"><input id="newsTitle" class="form-control" placeholder="Judul berita" required /></div><div class="form-group"><textarea id="newsBody" class="form-control" rows="2" placeholder="Isi pengumuman" required></textarea></div><button class="btn btn-primary btn-sm">Terbitkan Berita</button></form></div>` : ''}<div class="flex flex-col gap-3">${db.news.map(n => `<div class="card"><h4>${n.title}</h4><div class="text-xs text-muted mb-2">${n.date}</div><p class="text-sm">${n.body}</p></div>`).join('')}</div>`;
+        return;
+      }
+
+      if (currentTab === 'data_anggota') {
+        title.textContent = 'Monitoring Anggota & Laporan RAT'; sub.textContent = 'Rekapitulasi simpanan, pinjaman berjalan, dan rating keaktifan';
+        c.innerHTML = `<div class="card"><div class="table-wrap"><table><thead><tr><th>No. Anggota / Nama</th><th>Status</th><th>Total Simpanan</th><th>Kontak</th><th>Rating</th></tr></thead><tbody>${db.users.filter(u => u.status === 'aktif').map(u => `<tr><td><strong>${u.noAnggota}</strong><div class="text-xs">${u.name}</div></td><td><span class="badge badge-success">AKTIF</span></td><td>${fmtRp((u.pokok||0)+(u.wajib||0)+(u.sukarela||0))}</td><td>${u.phone}</td><td>★ ${u.rating || 4.8}</td></tr>`).join('')}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (currentTab === 'kelola_simpanan') {
+        title.textContent = 'Kelola Simpanan, Iuran & Upload Excel'; sub.textContent = `Gaji Admin Otomatis Bulan Ini: ${fmtRp(t.gajiAdmin)} (${t.trxApprovedCount} transaksi × ${fmtRp(db.params.gajiAdminPerTrx)})`;
+        c.innerHTML = `<div class="card mb-4"><h4 class="mb-2">Unggah Batch Excel (.xlsx)</h4><input type="file" accept=".xlsx,.xls" class="form-control" onchange="importExcel(event)" /></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${db.transactions.map(x => `<tr><td>${x.date}</td><td>${x.userName}</td><td>${x.type}</td><td>${fmtRp(x.amount)}</td><td><span class="badge ${x.status==='disetujui'?'badge-success':'badge-warning'}">${x.status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (currentTab === 'pengeluaran') {
+        title.textContent = 'Pengeluaran & Gaji Admin Otomatis'; sub.textContent = 'Catat biaya operasional & pantau insentif transaksi admin';
+        c.innerHTML = `<div class="grid-2 mb-4"><div class="card"><div class="text-xs text-muted">Total Pengeluaran Disetujui</div><div style="font-size:22px;font-weight:800;">${fmtRp(t.totalExpense)}</div></div><div class="card"><div class="text-xs text-muted">Gaji Admin Otomatis (Rp 1.000/trx)</div><div style="font-size:22px;font-weight:800;color:var(--primary);">${fmtRp(t.gajiAdmin)}</div></div></div><div class="card mb-4"><form class="flex gap-2" onsubmit="addExpense(event)"><input id="expDesc" class="form-control" placeholder="Keterangan pengeluaran" required /><input id="expAmt" type="number" class="form-control" placeholder="Nominal (Rp)" style="max-width:180px;" required /><button class="btn btn-primary">Simpan</button></form></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${db.expenses.map(e => `<tr><td>${e.date}</td><td>${e.desc}</td><td>${fmtRp(e.amount)}</td><td><span class="badge badge-success">${e.status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (currentTab === 'approval_admin' || currentTab === 'approval_ketua') {
+        const isKetua = currentTab === 'approval_ketua';
+        title.textContent = isKetua ? 'Persetujuan Terpusat Ketua Koperasi' : 'Verifikasi Admin (Calon Anggota & Iuran/Pinjaman)';
+        sub.textContent = 'Alur persetujuan ganda: Admin → Ketua';
+        const targetStatus = isKetua ? 'menunggu_ketua' : 'menunggu_admin';
+        const pendingUsers = db.users.filter(u => u.status === targetStatus);
+        const pendingTrx = db.transactions.filter(x => x.status === targetStatus);
+        const pendingLoans = db.loans.filter(l => l.status === targetStatus);
+        c.innerHTML = `<div class="card mb-4"><h4 class="mb-2">1. Calon Anggota Baru (${pendingUsers.length})</h4>${pendingUsers.map(u => `<div class="flex justify-between items-center" style="border-top:1px solid var(--border);padding:10px 0;"><div><strong>${u.name}</strong> (${u.noAnggota})<div class="text-xs text-muted">${u.email} • HP: ${u.phone} • Pokok: ${fmtRp(u.pokok)}</div></div><div class="flex gap-2"><button class="btn btn-success btn-sm" onclick="approveUser('${u.id}', ${isKetua})">Setujui</button><button class="btn btn-danger btn-sm" onclick="rejectUser('${u.id}')">Tolak</button></div></div>`).join('') || '<p class="text-sm text-muted">Tidak ada antrean calon anggota.</p>'}</div><div class="card mb-4"><h4 class="mb-2">2. Transaksi Iuran (${pendingTrx.length})</h4>${pendingTrx.map(x => `<div class="flex justify-between items-center" style="border-top:1px solid var(--border);padding:10px 0;"><div><strong>${x.userName}</strong> — ${x.type} (${fmtRp(x.amount)})<div class="text-xs text-muted">${x.date} • ${x.desc}</div></div><button class="btn btn-success btn-sm" onclick="approveTrx('${x.id}', ${isKetua})">Setujui</button></div>`).join('') || '<p class="text-sm text-muted">Tidak ada antrean iuran.</p>'}</div><div class="card"><h4 class="mb-2">3. Pengajuan Pinjaman (${pendingLoans.length})</h4>${pendingLoans.map(l => `<div class="flex justify-between items-center" style="border-top:1px solid var(--border);padding:10px 0;"><div><strong>${l.userName}</strong> — ${l.category} (${fmtRp(l.amount)}, ${l.tenor} bln)</div><button class="btn btn-success btn-sm" onclick="approveLoan('${l.id}', ${isKetua})">Setujui</button></div>`).join('') || '<p class="text-sm text-muted">Tidak ada antrean pinjaman.</p>'}</div>`;
+        return;
+      }
+
+      if (currentTab === 'keuangan') {
+        title.textContent = 'Laporan Keuangan & Estimasi SHU'; sub.textContent = 'Rekapitulasi aset bersih koperasi tahun buku 2026';
+        c.innerHTML = `<div class="grid-3"><div class="card"><div class="text-xs text-muted">Total Simpanan Anggota</div><div style="font-size:22px;font-weight:800;">${fmtRp(t.totalSimpanan)}</div></div><div class="card"><div class="text-xs text-muted">Total Piutang Berjalan</div><div style="font-size:22px;font-weight:800;">${fmtRp(t.totalPiutang)}</div></div><div class="card"><div class="text-xs text-muted">Kas Bersih Tersedia</div><div style="font-size:22px;font-weight:800;color:var(--primary);">${fmtRp(t.kasTersedia)}</div></div></div>`;
+        return;
       }
     }
-    function handleLogin(e) {
-      e.preventDefault();
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('flex');
-      document.getElementById('appShell').classList.remove('hidden');
-      switchTab('beranda');
-    }
-
-    // Init
-    renderIuranTable('Semua');
-    renderAntrean();
-    renderMutasi();
-    renderBerita('Semua');
-    updateSimulasi();
   </script>
 </body>
 </html>
