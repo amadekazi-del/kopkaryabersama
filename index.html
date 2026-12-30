@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KoperasiKu — Portal Simpan Pinjam Terpadu (Firebase Real-Time)</title>
+  <title>KoperasiKu — Portal Simpan Pinjam Terpadu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,8 +25,8 @@
       --danger-bg: #fee2e2;
       --success: #16a34a;
       --success-bg: #dcfce7;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(20, 67, 42, 0.05);
+      --radius: 14px;
+      --shadow: 0 2px 12px rgba(20, 67, 42, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -51,10 +51,12 @@
     .mt-3 { margin-top: 12px; }
     .mt-4 { margin-top: 16px; }
     .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
     .mb-4 { margin-bottom: 16px; }
     .text-sm { font-size: 12px; }
     .text-xs { font-size: 11px; }
     .text-muted { color: var(--muted); }
+    .text-danger { color: var(--danger); }
     .font-bold { font-weight: 700; }
     .font-semibold { font-weight: 600; }
     .w-full { width: 100%; }
@@ -65,8 +67,8 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 16px;
-      border-radius: 8px;
+      padding: 10px 16px;
+      border-radius: 9px;
       border: 1px solid transparent;
       font-size: 13px;
       font-weight: 600;
@@ -75,6 +77,8 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-soft { background: #e3f5ea; color: #14432a; }
+    .btn-soft:hover { background: #d2eedd; }
     .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
     .btn-outline:hover { background: var(--bg); }
     .btn-success { background: var(--success); color: #fff; }
@@ -86,12 +90,13 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
     }
     .badge-gold { background: var(--gold); color: #1b2a22; }
+    .badge-gold-soft { background: #fef3c7; color: #92400e; }
     .badge-success { background: var(--success-bg); color: #15803d; }
     .badge-warning { background: var(--gold-bg); color: #854d0e; }
     .badge-danger { background: var(--danger-bg); color: #b91c1c; }
@@ -116,13 +121,59 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 20px;
       box-shadow: var(--shadow);
     }
     .card-hero {
-      background: linear-gradient(135deg, #14432a 0%, #1e5e3b 100%);
+      background: linear-gradient(135deg, #103b25 0%, #175234 100%);
       color: #fff;
       border: none;
+    }
+    .hero-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .hero-mini-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .hero-mini-label { font-size: 11px; color: rgba(255,255,255,0.75); }
+    .hero-mini-val { font-size: 13px; font-weight: 700; margin-top: 3px; color: #fff; }
+
+    .saving-mini-box {
+      background: #f6f9f7;
+      border: 1px solid #e7eee9;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .status-banner-ok {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* PROGRESS BAR */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e5ece8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
     }
 
     /* AUTH SCREEN */
@@ -150,8 +201,7 @@
       text-align: center;
     }
     .logo-box {
-      width: 38px;
-      height: 38px;
+      width: 38px; height: 38px;
       border-radius: 9px;
       background: #fff;
       color: var(--primary);
@@ -215,7 +265,7 @@
       transition: all 0.15s;
     }
     .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
-    .nav-item.active { background: #fff; color: var(--primary); font-weight: 700; }
+    .nav-item.active { background: #e8f5ee; color: var(--primary); font-weight: 700; }
     .sidebar-footer {
       border-top: 1px solid rgba(255,255,255,0.12);
       padding-top: 12px;
@@ -245,7 +295,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .grid-sidebar-right { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+    .grid-sidebar-right { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; }
 
     /* TABLES */
     .table-wrap { overflow-x: auto; }
@@ -328,11 +378,11 @@
       z-index: 999;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .sidebar { width: 72px; padding: 12px 6px; }
       .sidebar .label-hide { display: none; }
       .main-area { margin-left: 72px; }
-      .grid-2, .grid-3, .grid-4, .grid-sidebar-right { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-4, .grid-sidebar-right, .hero-mini-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -466,27 +516,27 @@
       <nav id="sidebarNav" class="sidebar-nav"></nav>
 
       <div class="sidebar-footer">
-        <div class="flex items-center gap-2 mb-2" style="padding:0 6px;">
-          <div id="sidebarAvatar" class="avatar" style="background:rgba(255,255,255,0.2);color:#fff;">BS</div>
-          <div class="label-hide" style="min-width:0;">
-            <div id="sidebarUserName" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Budi Santoso</div>
-            <div id="sidebarUserSub" style="font-size:11px;opacity:0.75;">KOP-001 • Aktif</div>
+        <div class="flex items-center justify-between gap-2" style="padding:0 6px;">
+          <div class="flex items-center gap-2" style="min-width:0;">
+            <div id="sidebarAvatar" class="avatar" style="background:rgba(255,255,255,0.2);color:#fff;">BS</div>
+            <div class="label-hide" style="min-width:0;">
+              <div id="sidebarUserName" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Budi Santoso</div>
+              <div id="sidebarUserSub" style="font-size:11px;opacity:0.75;">KOP-001 • Aktif</div>
+            </div>
           </div>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;padding:6px 8px;" title="Keluar Portal" onclick="logout()">↪</button>
         </div>
-        <button class="nav-item" style="background:rgba(255,255,255,0.08);justify-content:center;" onclick="logout()">
-          <span>↪</span> <span class="label-hide">Keluar Portal</span>
-        </button>
       </div>
     </aside>
 
     <main class="main-area">
       <header class="topbar">
         <div>
-          <h2 id="pageTitle" style="font-size:18px;font-weight:700;">Beranda</h2>
-          <p id="pageSubtitle" class="text-xs text-muted">Ringkasan aktivitas & transparansi koperasi secara real-time</p>
+          <h2 id="pageTitle" style="font-size:19px;font-weight:800;">Halo, Budi Santoso</h2>
+          <p id="pageSubtitle" class="text-xs text-muted">KOP-001 • Anggota Aktif • ★ 4.8</p>
         </div>
         <div class="flex items-center gap-3">
-          <span id="topFbBadge" class="badge badge-success">● Firebase Real-Time Online</span>
+          <span id="topFbBadge" class="badge badge-success">● Online Real-Time</span>
           <button class="btn btn-outline btn-sm" onclick="exportToExcel()">📥 Ekspor Excel</button>
         </div>
       </header>
@@ -502,7 +552,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // Konfigurasi Firebase KoperasiKu Anda
     const firebaseConfig = {
       apiKey: "AIzaSyCuG52d2N6RYs651wkS3Iks4KmYuQyF8AQ",
       authDomain: "koperasiku-5ca57.firebaseapp.com",
@@ -518,19 +567,21 @@
     const rtdb = getDatabase(app);
     const dbRef = ref(rtdb, 'koperasiku_web_db');
 
-    const DB_KEY = 'koperasiku_db_v3';
+    const DB_KEY = 'koperasiku_db_v4';
 
     const defaultDB = {
       params: {
         bungaTahunan: 6.5,
+        roiTahunan: 5.3,
         biayaAdminPinjaman: 5000,
-        gajiAdminPerTrx: 1000
+        gajiAdminPerTrx: 1000,
+        biayaOperasionalBln: 400000
       },
       users: [
-        { id: 'U-001', noAnggota: 'KOP-001', name: 'Budi Santoso', email: 'budi.santoso@email.com', phone: '0812-3456-7890', password: 'password123', role: 'anggota', status: 'aktif', rating: 4.8, pokok: 500000, wajib: 1200000, sukarela: 2500000, photo: '' },
-        { id: 'U-002', noAnggota: 'KOP-ADM01', name: 'Hendra Nugroho, S.Kom.', email: 'admin@koperasiku.id', phone: '0857-9988-7766', password: 'password123', role: 'admin', status: 'aktif', rating: 4.9, pokok: 500000, wajib: 1000000, sukarela: 800000, photo: '' },
-        { id: 'U-003', noAnggota: 'KETUA-01', name: 'Drs. H. Ahmad Sunarto', email: 'ketua@koperasiku.id', phone: '0812-3456-7890', password: 'password123', role: 'ketua', status: 'aktif', rating: 5.0, pokok: 500000, wajib: 1500000, sukarela: 2000000, photo: '' },
-        { id: 'U-004', noAnggota: 'KOP-REG042', name: 'Rizky Amelia', email: 'rizky.amelia@email.com', phone: '0812-3456-7890', password: 'password123', role: 'calon', status: 'menunggu_ketua', pokok: 500000, wajib: 0, sukarela: 0, photo: '' }
+        { id: 'U-001', noAnggota: 'KOP-001', name: 'Budi Santoso', email: 'budi.santoso@email.com', phone: '0812-3456-7890', password: 'password123', role: 'anggota', status: 'aktif', rating: 4.8, pokok: 500000, wajib: 1200000, sukarela: 2500000, iuranBulanIniLunas: true, photo: '' },
+        { id: 'U-002', noAnggota: 'KOP-ADM01', name: 'Hendra Nugroho, S.Kom.', email: 'admin@koperasiku.id', phone: '0857-9988-7766', password: 'password123', role: 'admin', status: 'aktif', rating: 4.9, pokok: 500000, wajib: 1000000, sukarela: 800000, iuranBulanIniLunas: true, photo: '' },
+        { id: 'U-003', noAnggota: 'KETUA-01', name: 'Drs. H. Ahmad Sunarto', email: 'ketua@koperasiku.id', phone: '0812-3456-7890', password: 'password123', role: 'ketua', status: 'aktif', rating: 5.0, pokok: 500000, wajib: 1500000, sukarela: 2000000, iuranBulanIniLunas: true, photo: '' },
+        { id: 'U-004', noAnggota: 'KOP-REG042', name: 'Rizky Amelia', email: 'rizky.amelia@email.com', phone: '0812-3456-7890', password: 'password123', role: 'calon', status: 'menunggu_ketua', rating: 4.5, pokok: 500000, wajib: 0, sukarela: 0, iuranBulanIniLunas: false, photo: '' }
       ],
       transactions: [
         { id: 'TRX-1', userId: 'U-001', userName: 'Budi Santoso', type: 'Iuran Wajib', desc: 'Periode Desember 2026', amount: 100000, method: 'Transfer Mandiri', date: '2026-12-05', status: 'disetujui' },
@@ -538,11 +589,12 @@
         { id: 'TRX-3', userId: 'U-001', userName: 'Budi Santoso', type: 'Iuran Sukarela', desc: 'Tambahan tabungan', amount: 200000, method: 'Transfer Mandiri', date: '2026-12-29', status: 'menunggu_ketua' }
       ],
       loans: [
-        { id: 'LN-1', userId: 'U-001', userName: 'Budi Santoso', category: 'Pinjaman Uang', amount: 2500000, remaining: 1500000, tenor: 10, paidMonths: 4, monthly: 275000, date: '2026-08-01', status: 'aktif' },
-        { id: 'LN-2', userId: 'U-001', userName: 'Budi Santoso', category: 'Pinjaman Uang', amount: 5000000, remaining: 5000000, tenor: 12, paidMonths: 0, monthly: 443750, date: '2026-12-28', status: 'menunggu_ketua' }
+        { id: 'LN-1', userId: 'U-001', userName: 'Budi Santoso', category: 'Pinjaman Uang', amount: 2500000, remaining: 1500000, tenor: 10, paidMonths: 4, monthly: 275000, date: '2026-08-01', nextDue: '05 Januari 2027', status: 'aktif' },
+        { id: 'LN-2', userId: 'U-001', userName: 'Budi Santoso', category: 'Pinjaman Uang', amount: 5000000, remaining: 5000000, tenor: 12, paidMonths: 0, monthly: 443750, date: '2026-12-28', nextDue: '-', status: 'menunggu_ketua' }
       ],
       expenses: [
-        { id: 'EXP-1', desc: 'ATK & Fotokopi Rapat Pengurus', amount: 150000, date: '2026-12-20', status: 'disetujui' }
+        { id: 'EXP-1', desc: 'ATK & Fotokopi Rapat Pengurus', amount: 150000, date: '2026-12-20', status: 'disetujui' },
+        { id: 'EXP-2', desc: 'Konsumsi Rapat Bulanan Pengurus', amount: 250000, date: '2026-12-22', status: 'disetujui' }
       ],
       orgStructure: [
         { role: 'Ketua Pengawas', group: 'pengawas', name: 'H. Syamsul Maarif, S.E.', phone: '0811-2233-4455' },
@@ -563,26 +615,24 @@
     let currentUser = null;
     let currentTab = 'beranda';
     let regPhotoBase64 = '';
-    let fbConnected = false;
 
     // Sinkronisasi Real-Time Firebase
     onValue(dbRef, (snapshot) => {
-      fbConnected = true;
       const badge = document.getElementById('fbStatusBadge');
       if (badge) { badge.className = 'badge badge-success'; badge.textContent = '● Firebase Online'; }
       const topBadge = document.getElementById('topFbBadge');
-      if (topBadge) { topBadge.className = 'badge badge-success'; topBadge.textContent = '● Firebase Real-Time Online'; }
+      if (topBadge) { topBadge.className = 'badge badge-success'; topBadge.textContent = '● Online Real-Time'; }
 
       const val = snapshot.val();
       if (val && val.users) {
         db = val;
-        // Pastikan array tetap utuh
         db.users = Array.isArray(db.users) ? db.users : Object.values(db.users || {});
         db.transactions = Array.isArray(db.transactions) ? db.transactions : Object.values(db.transactions || {});
         db.loans = Array.isArray(db.loans) ? db.loans : Object.values(db.loans || {});
         db.expenses = Array.isArray(db.expenses) ? db.expenses : Object.values(db.expenses || {});
         db.orgStructure = Array.isArray(db.orgStructure) ? db.orgStructure : Object.values(db.orgStructure || {});
         db.news = Array.isArray(db.news) ? db.news : Object.values(db.news || {});
+        if (!db.params) db.params = defaultDB.params;
         localStorage.setItem(DB_KEY, JSON.stringify(db));
         if (currentUser) {
           const fresh = db.users.find(u => u.id === currentUser.id);
@@ -590,7 +640,6 @@
           renderContent();
         }
       } else {
-        // Seed data awal ke Firebase jika masih kosong
         set(dbRef, db).catch(err => console.warn('Firebase seed error:', err));
       }
     }, (err) => {
@@ -598,14 +647,12 @@
       const badge = document.getElementById('fbStatusBadge');
       if (badge) { badge.className = 'badge badge-danger'; badge.textContent = '● Mode Lokal'; }
       const topBadge = document.getElementById('topFbBadge');
-      if (topBadge) { topBadge.className = 'badge badge-warning'; topBadge.textContent = '● Mode Offline (LocalStorage)'; }
+      if (topBadge) { topBadge.className = 'badge badge-warning'; topBadge.textContent = '● Mode Offline'; }
     });
 
     function saveDB() {
       localStorage.setItem(DB_KEY, JSON.stringify(db));
-      set(dbRef, db).catch(err => {
-        console.warn('Gagal simpan ke Firebase (cek Rules database):', err);
-      });
+      set(dbRef, db).catch(err => console.warn('Gagal simpan ke Firebase:', err));
     }
 
     function fmtRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
@@ -617,7 +664,7 @@
       setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
-    // EXPOSE FUNGSI KE GLOBAL WINDOW AGAR BISA DIPANGGIL DARI ONCLICK HTML
+    // GLOBAL ACTIONS
     window.showAuthTab = function(tab) {
       document.getElementById('loginView').classList.toggle('hidden', tab !== 'login');
       document.getElementById('registerView').classList.toggle('hidden', tab !== 'register');
@@ -664,15 +711,14 @@
       const tenor = Number(tn.value);
       document.getElementById('loanValTxt').textContent = fmtRp(amt);
       const pokokBln = Math.round(amt / tenor);
-      const bungaBln = Math.round((amt * (db.params.bungaTahunan / 100)) / 12);
+      const bungaBln = Math.round((amt * ((db.params.bungaTahunan || 6.5) / 100)) / 12);
       const totalBln = pokokBln + bungaBln;
       document.getElementById('loanPreview').innerHTML = `
         <div class="flex justify-between text-xs"><span>Angsuran Pokok/bln</span><strong>${fmtRp(pokokBln)}</strong></div>
-        <div class="flex justify-between text-xs mt-2"><span>Bagi Hasil / Bunga (6,5%/thn)</span><strong>${fmtRp(bungaBln)}</strong></div>
-        <div class="flex justify-between text-xs mt-2"><span>Biaya Admin (sekali bayar)</span><strong>${fmtRp(db.params.biayaAdminPinjaman)}</strong></div>
+        <div class="flex justify-between text-xs mt-2"><span>Bagi Hasil / Bunga (${db.params.bungaTahunan || 6.5}%/thn)</span><strong>${fmtRp(bungaBln)}</strong></div>
+        <div class="flex justify-between text-xs mt-2"><span>Biaya Admin (sekali bayar)</span><strong>${fmtRp(db.params.biayaAdminPinjaman || 5000)}</strong></div>
         <hr style="border:none;border-top:1px solid #cce0d4;margin:8px 0;">
-        <div class="flex justify-between font-bold"><span>Total Angsuran/bln</span><span style="color:var(--primary);">${fmtRp(totalBln)}</span></div>
-      `;
+        <div class="flex justify-between font-bold"><span>Total Angsuran/bln</span><span style="color:var(--primary);">${fmtRp(totalBln)}</span></div>`;
     };
     window.submitIuran = function(e) {
       e.preventDefault();
@@ -688,11 +734,11 @@
       e.preventDefault();
       const amt = Number(document.getElementById('loanRange').value);
       const tenor = Number(document.getElementById('loanTenor').value);
-      const monthly = Math.round(amt / tenor) + Math.round((amt * (db.params.bungaTahunan / 100)) / 12);
+      const monthly = Math.round(amt / tenor) + Math.round((amt * ((db.params.bungaTahunan || 6.5) / 100)) / 12);
       db.loans.unshift({
         id: 'LN-' + Date.now(), userId: currentUser.id, userName: currentUser.name,
         category: document.getElementById('loanCat').value, amount: amt, remaining: amt,
-        tenor, paidMonths: 0, monthly, date: new Date().toISOString().slice(0, 10), status: 'menunggu_admin'
+        tenor, paidMonths: 0, monthly, date: new Date().toISOString().slice(0, 10), nextDue: 'Bulan Depan', status: 'menunggu_admin'
       });
       saveDB(); showToast('Pengajuan pinjaman terkirim ke Admin!'); renderContent();
     };
@@ -713,7 +759,7 @@
       if (isKetua) {
         x.status = 'disetujui';
         const u = db.users.find(user => user.id === x.userId);
-        if (u) { if (x.type.includes('Wajib')) u.wajib = (u.wajib || 0) + x.amount; else u.sukarela = (u.sukarela || 0) + x.amount; }
+        if (u) { if (x.type.includes('Wajib')) { u.wajib = (u.wajib || 0) + x.amount; u.iuranBulanIniLunas = true; } else u.sukarela = (u.sukarela || 0) + x.amount; }
         showToast('Iuran disetujui & saldo otomatis bertambah!');
       } else { x.status = 'menunggu_ketua'; showToast('Iuran diverifikasi Admin & diteruskan ke Ketua.'); }
       saveDB(); renderContent();
@@ -782,12 +828,12 @@
         email: document.getElementById('regEmail').value.trim(),
         password: document.getElementById('regPassword').value,
         role: 'calon', status: 'menunggu_admin', rating: 4.5,
-        pokok: Number(document.getElementById('regPokok').value) || 500000, wajib: 0, sukarela: 0, photo: regPhotoBase64
+        pokok: Number(document.getElementById('regPokok').value) || 500000, wajib: 0, sukarela: 0, iuranBulanIniLunas: false, photo: regPhotoBase64
       };
       db.users.push(newUser);
       saveDB();
       currentUser = newUser;
-      showToast('Pendaftaran berhasil dikirim ke Firebase! Menunggu verifikasi Admin.');
+      showToast('Pendaftaran berhasil dikirim! Menunggu verifikasi Admin.');
       enterPortal();
     });
 
@@ -818,6 +864,7 @@
       renderContent();
     }
 
+    // 7 MENU LENGKAP UNTUK ANGGOTA
     const MENUS = {
       anggota: [
         { id: 'beranda', label: 'Beranda', icon: '🏠' },
@@ -857,12 +904,18 @@
 
     function getTotals() {
       const activeUsers = db.users.filter(u => u.status === 'aktif');
+      const sudahBayarWajib = activeUsers.filter(u => u.iuranBulanIniLunas !== false).length;
       const totalSimpanan = activeUsers.reduce((s, u) => s + (u.pokok || 0) + (u.wajib || 0) + (u.sukarela || 0), 0);
       const totalPiutang = db.loans.filter(l => l.status === 'aktif').reduce((s, l) => s + (l.remaining || 0), 0);
+      const danaMasukBulanIni = db.transactions.filter(t => t.status === 'disetujui').reduce((s, t) => s + (t.amount || 0), 0);
       const totalExpense = db.expenses.filter(e => e.status === 'disetujui').reduce((s, e) => s + (e.amount || 0), 0);
       const kasTersedia = totalSimpanan - totalPiutang - totalExpense;
       const trxApprovedCount = db.transactions.filter(t => t.status === 'disetujui').length;
-      return { activeUsers, totalSimpanan, totalPiutang, kasTersedia, totalExpense, trxApprovedCount, gajiAdmin: trxApprovedCount * db.params.gajiAdminPerTrx };
+      const gajiAdmin = trxApprovedCount * (db.params.gajiAdminPerTrx || 1000);
+      const proyeksiBungaBln = Math.round((totalPiutang * ((db.params.bungaTahunan || 6.5) / 100)) / 12);
+      const biayaOpBln = db.params.biayaOperasionalBln || totalExpense || 400000;
+      const surplusBln = proyeksiBungaBln - biayaOpBln;
+      return { activeUsers, sudahBayarWajib, totalSimpanan, totalPiutang, danaMasukBulanIni, kasTersedia, totalExpense, trxApprovedCount, gajiAdmin, proyeksiBungaBln, biayaOpBln, surplusBln };
     }
 
     function renderContent() {
@@ -873,40 +926,136 @@
 
       if (currentTab === 'beranda') {
         title.textContent = `Halo, ${currentUser.name}`;
-        sub.textContent = `${currentUser.noAnggota} • Peran: ${currentUser.role.toUpperCase()} • Sinkronisasi Firebase Real-Time`;
+        sub.textContent = `${currentUser.noAnggota} • ${currentUser.role === 'anggota' ? 'Anggota Aktif' : currentUser.role.toUpperCase()} • ★ ${currentUser.rating || 4.8}`;
+
+        const myTotalSaldo = (currentUser.pokok || 0) + (currentUser.wajib || 0) + (currentUser.sukarela || 0);
+        const myActiveLoan = db.loans.find(l => l.userId === currentUser.id && l.status === 'aktif');
+        const loanPaidAmt = myActiveLoan ? (myActiveLoan.amount - myActiveLoan.remaining) : 0;
+        const loanPct = myActiveLoan ? Math.round((loanPaidAmt / myActiveLoan.amount) * 100) : 0;
+
         c.innerHTML = `
+          <!-- BARIS 1: KARTU HIJAU TOTAL ASET + PROYEKSI ROI & KAS BULANAN -->
           <div class="grid-sidebar-right mb-4">
             <div class="card card-hero">
-              <div class="text-xs" style="opacity:0.85;">TOTAL ASET KOPERASIKU (Transparansi Real-Time)</div>
-              <div style="font-size:28px;font-weight:800;margin:6px 0;">${fmtRp(t.totalSimpanan)}</div>
-              <div class="flex gap-4 mt-2 text-xs" style="opacity:0.9;">
-                <span>Kas Tersedia: <strong>${fmtRp(t.kasTersedia)}</strong></span><span>•</span><span>Dana Dipinjam: <strong>${fmtRp(t.totalPiutang)}</strong></span>
+              <div class="text-xs" style="letter-spacing:0.4px;opacity:0.85;">TOTAL ASET KOPERASI (TRANSPARANSI REAL-TIME)</div>
+              <div style="font-size:32px;font-weight:800;margin:6px 0 14px;">${fmtRp(t.totalSimpanan)}</div>
+              <div class="flex gap-4" style="padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.12);flex-wrap:wrap;">
+                <div>
+                  <div class="text-xs" style="opacity:0.78;">Kas Tersedia (Simpanan)</div>
+                  <div style="font-size:17px;font-weight:700;">${fmtRp(t.kasTersedia)}</div>
+                </div>
+                <div style="margin-left:24px;">
+                  <div class="text-xs" style="opacity:0.78;">Dana Dipinjam (Piutang)</div>
+                  <div style="font-size:17px;font-weight:700;">${fmtRp(t.totalPiutang)}</div>
+                </div>
               </div>
-              <div class="mt-3 text-xs" style="opacity:0.85;">👥 ${t.activeUsers.length} Anggota Aktif &nbsp;|&nbsp; 💼 Gaji Admin Terhitung: ${fmtRp(t.gajiAdmin)}</div>
+              <div class="hero-mini-grid">
+                <div class="hero-mini-box">
+                  <div class="hero-mini-label">Total Anggota:</div>
+                  <div class="hero-mini-val">${t.activeUsers.length} Orang</div>
+                </div>
+                <div class="hero-mini-box">
+                  <div class="hero-mini-label">Sudah Bayar Iuran Wajib:</div>
+                  <div class="hero-mini-val">${t.sudahBayarWajib} / ${t.activeUsers.length} Anggota</div>
+                </div>
+                <div class="hero-mini-box">
+                  <div class="hero-mini-label">Dana Masuk Bulan Ini:</div>
+                  <div class="hero-mini-val">${fmtRp(t.danaMasukBulanIni)}</div>
+                </div>
+                <div class="hero-mini-box">
+                  <div class="hero-mini-label">Dana Keluar Koperasi:</div>
+                  <div class="hero-mini-val">${fmtRp(t.totalExpense)}</div>
+                </div>
+              </div>
             </div>
-            <div class="card">
-              <div class="text-xs text-muted font-semibold">ESTIMASI BUNGA & SHU</div>
-              <div style="font-size:22px;font-weight:800;color:var(--primary);margin:6px 0;">${db.params.bungaTahunan}% / Tahun</div>
-              <div class="text-sm text-muted">Biaya Admin Pinjaman: <strong>${fmtRp(db.params.biayaAdminPinjaman)}</strong></div>
-              <div class="text-sm text-muted mt-2">Insentif Admin: <strong>${fmtRp(db.params.gajiAdminPerTrx)} / transaksi</strong></div>
+
+            <div class="card flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-bold" style="color:var(--primary);letter-spacing:0.4px;margin-bottom:10px;">PROYEKSI ROI & KAS BULANAN</div>
+                <div class="flex justify-between items-center" style="padding-bottom:14px;border-bottom:1px solid var(--border);">
+                  <span class="text-sm text-muted">Est. ROI / Tahun</span>
+                  <span style="font-size:22px;font-weight:800;color:var(--primary);">${db.params.roiTahunan || 5.3}%</span>
+                </div>
+                <div class="flex justify-between text-sm mt-3">
+                  <span class="text-muted">Proyeksi Bunga / Bln</span>
+                  <strong>${fmtRp(t.proyeksiBungaBln)}</strong>
+                </div>
+                <div class="flex justify-between text-sm mt-2">
+                  <span class="text-muted">Biaya Operasional / Bln</span>
+                  <strong class="text-danger">-${fmtRp(t.biayaOpBln)}</strong>
+                </div>
+              </div>
+              <div class="flex justify-between items-center mt-4" style="padding-top:12px;border-top:1px solid var(--border);">
+                <span class="font-bold text-sm">Surplus Bersih / Bln</span>
+                <span class="font-bold" style="font-size:15px;color:${t.surplusBln >= 0 ? 'var(--primary)' : 'var(--danger)'};">${t.surplusBln < 0 ? '-' : ''}${fmtRp(Math.abs(t.surplusBln))}</span>
+              </div>
             </div>
           </div>
-          <div class="grid-2">
+
+          <!-- BARIS 2: TOTAL SALDO SIMPANAN SAYA + DAFTAR PINJAMAN AKTIF ANGGOTA -->
+          <div class="grid-2 mb-4">
             <div class="card">
-              <div class="text-xs text-muted font-semibold">Saldo Simpanan Saya</div>
-              <div style="font-size:24px;font-weight:800;margin:6px 0;">${fmtRp((currentUser.pokok||0)+(currentUser.wajib||0)+(currentUser.sukarela||0))}</div>
-              <div class="text-xs text-muted">Pokok: ${fmtRp(currentUser.pokok)} • Wajib: ${fmtRp(currentUser.wajib)} • Sukarela: ${fmtRp(currentUser.sukarela)}</div>
-              ${currentUser.role === 'anggota' ? `<button class="btn btn-primary w-full mt-3" onclick="switchTab('simpanan')">+ Ajukan Bayar Iuran</button>` : ''}
-            </div>
-            <div class="card">
-              <div class="text-xs text-muted font-semibold">Ringkasan Antrean Persetujuan</div>
-              <div class="mt-2 flex flex-col gap-2 text-sm">
-                <div class="flex justify-between"><span>Calon Anggota Baru</span><span class="badge badge-warning">${db.users.filter(u => u.role === 'calon' && u.status !== 'aktif').length}</span></div>
-                <div class="flex justify-between"><span>Iuran Menunggu</span><span class="badge badge-warning">${db.transactions.filter(x => x.status !== 'disetujui' && x.status !== 'ditolak').length}</span></div>
-                <div class="flex justify-between"><span>Pinjaman Menunggu</span><span class="badge badge-warning">${db.loans.filter(x => x.status === 'menunggu_admin' || x.status === 'menunggu_ketua').length}</span></div>
+              <div class="text-xs text-muted font-bold">TOTAL SALDO SIMPANAN SAYA</div>
+              <div style="font-size:28px;font-weight:800;margin:4px 0;">${fmtRp(myTotalSaldo)}</div>
+              <div class="text-xs text-muted mb-3">Periode Tahun Berjalan (2026)</div>
+              <div class="grid-3 mb-3" style="gap:10px;">
+                <div class="saving-mini-box">
+                  <div class="text-xs text-muted">Iuran Tetap (Pokok)</div>
+                  <div class="font-bold mt-2">${fmtRp(currentUser.pokok)}</div>
+                </div>
+                <div class="saving-mini-box">
+                  <div class="text-xs text-muted">Iuran Wajib</div>
+                  <div class="font-bold mt-2">${fmtRp(currentUser.wajib)}</div>
+                </div>
+                <div class="saving-mini-box">
+                  <div class="text-xs text-muted">Iuran Sukarela</div>
+                  <div class="font-bold mt-2">${fmtRp(currentUser.sukarela)}</div>
+                </div>
+              </div>
+              <div class="status-banner-ok">
+                <span style="color:var(--success);font-size:18px;">✔</span>
+                <div>
+                  <div class="text-sm font-bold" style="color:#166534;">Status Iuran Wajib Bulan Ini (Desember 2026): ${currentUser.iuranBulanIniLunas !== false ? 'LUNAS (Sudah Dibayar)' : 'BELUM DIBAYAR'}</div>
+                  <div class="text-xs text-muted">${currentUser.iuranBulanIniLunas !== false ? 'Bulan belum dibayarkan: 0 bulan (Tertib)' : 'Segera lakukan pembayaran iuran wajib bulan ini'}</div>
+                </div>
               </div>
             </div>
-          </div>`;
+
+            <div class="card flex flex-col justify-between">
+              ${myActiveLoan ? `
+                <div>
+                  <div class="flex justify-between items-center">
+                    <div class="text-xs text-muted font-bold">DAFTAR PINJAMAN AKTIF ANGGOTA</div>
+                    <span class="badge badge-gold-soft">Angsuran ke-${myActiveLoan.paidMonths}/${myActiveLoan.tenor}</span>
+                  </div>
+                  <div style="font-size:28px;font-weight:800;margin:6px 0 2px;">${fmtRp(loanPaidAmt)}</div>
+                  <div class="text-xs text-muted">Sisa Pelunasan: <strong>${fmtRp(myActiveLoan.remaining)}</strong> dari total ${fmtRp(myActiveLoan.amount)}</div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${loanPct}%;"></div>
+                  </div>
+                  <div class="text-xs text-muted">Progres Pelunasan: <strong>${loanPct}%</strong> • Sedang berjalan angsuran ke-${myActiveLoan.paidMonths} dari ${myActiveLoan.tenor} bulan</div>
+                  <div class="text-xs text-muted mt-2">Jatuh tempo angsuran berikut: <strong>${myActiveLoan.nextDue || '05 Januari 2027'}</strong></div>
+                </div>
+              ` : `
+                <div>
+                  <div class="text-xs text-muted font-bold">DAFTAR PINJAMAN AKTIF ANGGOTA</div>
+                  <div style="font-size:24px;font-weight:800;margin:10px 0;">Rp 0</div>
+                  <p class="text-sm text-muted">Anda saat ini tidak memiliki pinjaman aktif berjalan.</p>
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- BARIS 3: LAYANAN & PENGAJUAN ANGGOTA -->
+          <div class="card">
+            <div class="text-xs text-muted font-bold">LAYANAN & PENGAJUAN ANGGOTA</div>
+            <div class="text-xs text-muted mb-3">Butuh dana atau ingin menyetor iuran? Ajukan langsung secara online di bawah ini:</div>
+            <div class="grid-2" style="gap:12px;">
+              <button class="btn btn-primary w-full" style="padding:13px;" onclick="switchTab('${currentUser.role === 'anggota' ? 'simpanan' : 'kelola_simpanan'}')">+ Ajukan Bayar Iuran</button>
+              <button class="btn btn-soft w-full" style="padding:13px;" onclick="switchTab('${currentUser.role === 'anggota' ? 'pinjaman' : (currentUser.role === 'admin' ? 'approval_admin' : 'approval_ketua')}')">Ajukan Pinjaman</button>
+            </div>
+          </div>
+        `;
         return;
       }
 
@@ -937,7 +1086,7 @@
       if (currentTab === 'mutasi') {
         title.textContent = 'Riwayat Mutasi Saldo'; sub.textContent = 'Seluruh transaksi masuk & angsuran terverifikasi';
         const myTrx = db.transactions.filter(x => x.userId === currentUser.id);
-        c.innerHTML = `<div class="card"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${myTrx.map(x => `<tr><td>${x.date}</td><td>${x.desc}</td><td>${x.type}</td><td class="font-bold">${fmtRp(x.amount)}</td><td><span class="badge badge-success">${x.status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+        c.innerHTML = `<div class="card"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${myTrx.map(x => `<tr><td>${x.date}</td><td>${x.desc}</td><td>${x.type}</td><td class="font-bold">${fmtRp(x.amount)}</td><td><span class="badge ${x.status==='disetujui'?'badge-success':'badge-warning'}">${x.status.replace('_',' ')}</span></td></tr>`).join('')}</tbody></table></div></div>`;
         return;
       }
 
@@ -969,7 +1118,7 @@
       }
 
       if (currentTab === 'kelola_simpanan') {
-        title.textContent = 'Kelola Simpanan, Iuran & Upload Excel'; sub.textContent = `Gaji Admin Otomatis Bulan Ini: ${fmtRp(t.gajiAdmin)} (${t.trxApprovedCount} transaksi × ${fmtRp(db.params.gajiAdminPerTrx)})`;
+        title.textContent = 'Kelola Simpanan, Iuran & Upload Excel'; sub.textContent = `Gaji Admin Otomatis Bulan Ini: ${fmtRp(t.gajiAdmin)} (${t.trxApprovedCount} transaksi × ${fmtRp(db.params.gajiAdminPerTrx || 1000)})`;
         c.innerHTML = `<div class="card mb-4"><h4 class="mb-2">Unggah Batch Excel (.xlsx)</h4><input type="file" accept=".xlsx,.xls" class="form-control" onchange="importExcel(event)" /></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${db.transactions.map(x => `<tr><td>${x.date}</td><td>${x.userName}</td><td>${x.type}</td><td>${fmtRp(x.amount)}</td><td><span class="badge ${x.status==='disetujui'?'badge-success':'badge-warning'}">${x.status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
         return;
       }
