@@ -82,6 +82,17 @@
           Masuk ke Halaman Anggota
         </button>
       </form>
+
+      <!-- ==== BARU: Daftar Akun & Lupa Password ==== -->
+      <div class="flex items-center justify-between gap-2 mt-5 pt-4 border-t border-slate-100">
+        <button type="button" onclick="openRegisterModal()" class="text-[12px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline transition">
+          Belum punya akun? <span class="underline">Daftar di sini</span>
+        </button>
+        <button type="button" onclick="openForgotModal()" class="text-[12px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline transition">
+          Lupa kata sandi?
+        </button>
+      </div>
+
       <p class="text-[11px] text-center text-emerald-700 font-semibold mt-5">
         ● Terhubung ke Firebase Authentication
       </p>
@@ -144,7 +155,6 @@
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             Online Real-Time
           </span>
-          </button>
           <button onclick="logoutApp()" class="bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 text-xs font-bold px-3.5 py-1.5 rounded-full transition">
             ⎋ Keluar
           </button>
@@ -1229,7 +1239,7 @@
             <span class="inline-block mt-0.5 text-[9px] font-extrabold tracking-wider uppercase bg-emerald-300 text-emerald-950 px-2 py-0.5 rounded-md">Ketua Koperasi</span>
           </div>
         </div>
-                <nav class="p-4 space-y-1.5">
+        <nav class="p-4 space-y-1.5">
           <button onclick="switchKetuaTab('dashboard')" id="knav-dashboard" class="w-full flex items-center justify-between text-left px-4 py-2.5 rounded-xl text-sm transition tab-active">
             <span class="flex items-center gap-3 text-left"><span class="shrink-0">📊</span><span>Ringkasan & Prioritas</span></span>
           </button>
@@ -1504,6 +1514,76 @@
     </div>
   </div>
 
+  <!-- MODAL DAFTAR AKUN BARU -->
+  <div id="modalRegister" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h3 class="font-extrabold text-lg text-primary-dark">Daftar Akun Anggota</h3>
+          <p class="text-[11px] text-slate-500">Buat akun baru untuk mengakses Portal Anggota KoperasiKu</p>
+        </div>
+        <button onclick="closeModal('modalRegister')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form onsubmit="submitRegister(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-600">Nama Lengkap</label>
+          <input type="text" id="regNama" required placeholder="contoh: Budi Santoso" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-600">Email</label>
+          <input type="email" id="regEmail" required placeholder="contoh: nama@koperasi.com" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-600">Kata Sandi</label>
+          <input type="password" id="regPass" required minlength="6" placeholder="Minimal 6 karakter" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-600">Konfirmasi Kata Sandi</label>
+          <input type="password" id="regPass2" required minlength="6" placeholder="Ulangi kata sandi" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div id="regError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl"></div>
+        <div class="bg-mint-soft/70 border border-emerald-100 rounded-xl p-3 text-[11px] text-primary-dark leading-relaxed">
+          ℹ️ Pendaftaran ini otomatis dibuat sebagai <strong>Anggota</strong>. Untuk akun <strong>Admin</strong> atau <strong>Ketua</strong>, silakan hubungi Pengurus Koperasi.
+        </div>
+        <button type="submit" id="regSubmitBtn" class="w-full bg-primary-dark hover:bg-primary-mid text-white font-bold py-3 rounded-xl text-sm transition shadow-sm">
+          Daftar Sekarang
+        </button>
+        <p class="text-center text-[11px] text-slate-500 pt-1">
+          Sudah punya akun?
+          <button type="button" onclick="closeModal('modalRegister'); openForgotModal();" class="text-emerald-700 font-bold hover:underline">Lupa password?</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL LUPA PASSWORD -->
+  <div id="modalForgot" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h3 class="font-extrabold text-lg text-primary-dark">Lupa Kata Sandi</h3>
+          <p class="text-[11px] text-slate-500">Masukkan email terdaftar Anda, kami akan mengirimkan tautan untuk membuat kata sandi baru.</p>
+        </div>
+        <button onclick="closeModal('modalForgot')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form onsubmit="submitForgotPassword(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-600">Email Terdaftar</label>
+          <input type="email" id="forgotEmail" required placeholder="contoh: nama@koperasi.com" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div id="forgotError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl"></div>
+        <div id="forgotSuccess" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl"></div>
+        <button type="submit" id="forgotSubmitBtn" class="w-full bg-primary-dark hover:bg-primary-mid text-white font-bold py-3 rounded-xl text-sm transition shadow-sm">
+          Kirim Tautan Reset
+        </button>
+        <p class="text-center text-[11px] text-slate-500 pt-1">
+          Belum punya akun?
+          <button type="button" onclick="closeModal('modalForgot'); openRegisterModal();" class="text-emerald-700 font-bold hover:underline">Daftar di sini</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm bg-primary-dark text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border border-white/10">
     <span>✔</span>
     <span id="toastMsg">Berhasil!</span>
@@ -1631,7 +1711,7 @@
       });
     }
 
-        function setLoginRole(role) {
+    function setLoginRole(role) {
       loginRoleChoice = role;
       const bAng = document.getElementById('loginRoleAnggota');
       const bAdm = document.getElementById('loginRoleAdmin');
@@ -1652,7 +1732,7 @@
       }
     }
 
-            function handleLogin(e) {
+    function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('loginUser').value.trim();
       const password = document.getElementById('loginPass').value;
@@ -1718,7 +1798,7 @@
         });
     }
 
-        function logoutApp() {
+    function logoutApp() {
       if (confirm('Apakah Anda yakin ingin keluar dari halaman web KoperasiKu?')) {
         auth.signOut().then(() => {
           hideAllShells();
@@ -1729,6 +1809,123 @@
           showToast('Anda telah keluar.');
         });
       }
+    }
+
+    // ==================== DAFTAR AKUN & LUPA PASSWORD ====================
+    function openRegisterModal() {
+      document.getElementById('regError').classList.add('hidden');
+      openModal('modalRegister');
+    }
+
+    function openForgotModal() {
+      document.getElementById('forgotError').classList.add('hidden');
+      document.getElementById('forgotSuccess').classList.add('hidden');
+      const loginEmail = document.getElementById('loginUser').value.trim();
+      if (loginEmail) document.getElementById('forgotEmail').value = loginEmail;
+      openModal('modalForgot');
+    }
+
+    function submitRegister(e) {
+      e.preventDefault();
+      const nama  = document.getElementById('regNama').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const pass  = document.getElementById('regPass').value;
+      const pass2 = document.getElementById('regPass2').value;
+      const errEl = document.getElementById('regError');
+      const btn   = document.getElementById('regSubmitBtn');
+
+      errEl.classList.add('hidden');
+
+      if (pass.length < 6) {
+        errEl.textContent = 'Kata sandi minimal 6 karakter.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (pass !== pass2) {
+        errEl.textContent = 'Konfirmasi kata sandi tidak cocok.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      const originalText = btn.textContent;
+      btn.textContent = 'Mendaftarkan...';
+
+      auth.createUserWithEmailAndPassword(email, pass)
+        .then(async (cred) => {
+          const user = cred.user;
+          try { await user.updateProfile({ displayName: nama }); } catch (err) {}
+
+          try {
+            await db.ref('Koperasi_App/Users/' + user.uid).set({
+              nama: nama,
+              email: email,
+              role: 'anggota',
+              createdAt: new Date().toISOString()
+            });
+          } catch (dbErr) {
+            console.warn('Gagal menyimpan profil ke DB:', dbErr);
+          }
+
+          await auth.signOut();
+
+          btn.disabled = false;
+          btn.textContent = originalText;
+          closeModal('modalRegister');
+
+          document.getElementById('regNama').value = '';
+          document.getElementById('regEmail').value = '';
+          document.getElementById('regPass').value = '';
+          document.getElementById('regPass2').value = '';
+
+          document.getElementById('loginUser').value = email;
+          setLoginRole('anggota');
+          document.getElementById('loginPass').focus();
+
+          showToast('Pendaftaran berhasil! Silakan masuk dengan akun Anda.');
+        })
+        .catch((error) => {
+          btn.disabled = false;
+          btn.textContent = originalText;
+          let pesan = 'Pendaftaran gagal. Silakan coba lagi.';
+          if (error.code === 'auth/email-already-in-use') pesan = 'Email sudah terdaftar. Silakan masuk atau gunakan email lain.';
+          if (error.code === 'auth/invalid-email')         pesan = 'Format email tidak valid.';
+          if (error.code === 'auth/weak-password')         pesan = 'Kata sandi terlalu lemah (minimal 6 karakter).';
+          if (error.code === 'auth/operation-not-allowed') pesan = 'Pendaftaran email/password belum diaktifkan di Firebase.';
+          errEl.textContent = pesan;
+          errEl.classList.remove('hidden');
+        });
+    }
+
+    function submitForgotPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgotEmail').value.trim();
+      const errEl = document.getElementById('forgotError');
+      const okEl  = document.getElementById('forgotSuccess');
+      const btn   = document.getElementById('forgotSubmitBtn');
+
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+      btn.disabled = true;
+      const originalText = btn.textContent;
+      btn.textContent = 'Mengirim...';
+
+      auth.sendPasswordResetEmail(email)
+        .then(() => {
+          btn.disabled = false;
+          btn.textContent = originalText;
+          okEl.textContent = 'Tautan reset kata sandi telah dikirim ke ' + email + '. Silakan periksa kotak masuk / spam Anda.';
+          okEl.classList.remove('hidden');
+        })
+        .catch((error) => {
+          btn.disabled = false;
+          btn.textContent = originalText;
+          let pesan = 'Gagal mengirim tautan reset. Silakan coba lagi.';
+          if (error.code === 'auth/user-not-found') pesan = 'Email belum terdaftar di sistem KoperasiKu.';
+          if (error.code === 'auth/invalid-email')  pesan = 'Format email tidak valid.';
+          errEl.textContent = pesan;
+          errEl.classList.remove('hidden');
+        });
     }
 
     function enterAdminPanel() {
@@ -1825,12 +2022,12 @@
       const keuntungan = Math.round((nom * state.params.rateAnnual) / 12);
       const pokok = Math.round(nom / selectedTenor);
       const total = pokok + keuntungan;
-      const isi = `SURAT PERNYATAAN PEMINJAMAN\nKOPERASI SIMPAN PINJAM ${state.params.namaKoperasi.toUpperCase()}\n==========================================\n\nYang bertanda tangan di bawah ini:\nNama Anggota   : Budi Santoso\nNo. Anggota    : KOP-001\nAlamat         : Jl. KH. Utsman Kangkung No. 12\n\nMenyatakan mengajukan peminjaman pada ${state.params.namaKoperasi} dengan rincian:\nKategori Pinjaman    : ${selectedKategori}\nNominal Pinjaman     : ${fmt(nom)}\nTenor / Jangka Waktu : ${selectedTenor} Bulan\nAngsuran Pokok       : ${fmt(pokok)} / bulan\nKeuntungan Koperasi  : ${fmt(keuntungan)} / bulan\nTotal Angsuran       : ${fmt(total)} / bulan\nBiaya Administrasi   : ${fmt(adminFee)} (dibayar satu kali)\n\nDemikian surat pernyataan ini dibuat dengan sebenar-benarnya.\n\n...................., ${todayLabel()}\nYang Menyatakan,\n(Meterai Rp 10.000)\nBudi Santoso (KOP-001)`;
+      const isi = SURAT PERNYATAAN PEMINJAMAN\nKOPERASI SIMPAN PINJAM ${state.params.namaKoperasi.toUpperCase()}\n==========================================\n\nYang bertanda tangan di bawah ini:\nNama Anggota   : Budi Santoso\nNo. Anggota    : KOP-001\nAlamat         : Jl. KH. Utsman Kangkung No. 12\n\nMenyatakan mengajukan peminjaman pada ${state.params.namaKoperasi} dengan rincian:\nKategori Pinjaman    : ${selectedKategori}\nNominal Pinjaman     : ${fmt(nom)}\nTenor / Jangka Waktu : ${selectedTenor} Bulan\nAngsuran Pokok       : ${fmt(pokok)} / bulan\nKeuntungan Koperasi  : ${fmt(keuntungan)} / bulan\nTotal Angsuran       : ${fmt(total)} / bulan\nBiaya Administrasi   : ${fmt(adminFee)} (dibayar satu kali)\n\nDemikian surat pernyataan ini dibuat dengan sebenar-benarnya.\n\n...................., ${todayLabel()}\nYang Menyatakan,\n(Meterai Rp 10.000)\nBudi Santoso (KOP-001);
       const blob = new Blob([isi], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Surat_Pernyataan_Pinjaman_KOP-001_${selectedKategori}.txt`;
+      a.download = Surat_Pernyataan_Pinjaman_KOP-001_${selectedKategori}.txt;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1844,13 +2041,13 @@
       state.antreanData.unshift({
         idPinjaman: 'LN-' + String(Date.now()).slice(-4),
         nama: 'Budi Santoso', id: 'KOP-001', kategori: selectedKategori,
-        jenisLabel: `${icon} Pinjaman ${selectedKategori}`, nominal: nom, tenor: selectedTenor, rating: 4.8,
+        jenisLabel: ${icon} Pinjaman ${selectedKategori}, nominal: nom, tenor: selectedTenor, rating: 4.8,
         admin: 'Baru Masuk', ketua: 'Menunggu', statusAkhir: 'Antrean Review', badgeAkhir: 'bg-slate-200 text-slate-700',
         surat: suratInput.files[0] ? suratInput.files[0].name : 'Surat_Pernyataan_Budi.pdf',
         ktp: ktpInput.files[0] ? ktpInput.files[0].name : 'KTP_Budi_Santoso.jpg'
       });
       saveState(); refreshAllViews();
-      showToast(`Pengajuan pinjaman ${selectedKategori} sebesar ${fmt(nom)} dikirim ke Panel Admin & Ketua!`);
+      showToast(Pengajuan pinjaman ${selectedKategori} sebesar ${fmt(nom)} dikirim ke Panel Admin & Ketua!);
     }
 
     function renderIuranTable(filter, btnEl) {
@@ -1859,7 +2056,7 @@
         btnEl.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-primary-dark text-white';
       }
       const rows = (!filter || filter === 'Semua') ? state.iuranData : state.iuranData.filter(d => d.jenis === filter);
-      document.getElementById('tbodyIuran').innerHTML = rows.map(r => `
+      document.getElementById('tbodyIuran').innerHTML = rows.map(r => 
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3 font-medium">${r.tgl}</td>
           <td class="px-4 py-3">${r.jenis}</td>
@@ -1867,29 +2064,29 @@
           <td class="px-4 py-3 font-bold">${fmt(r.nominal)}</td>
           <td class="px-4 py-3 text-slate-500">${r.metode}</td>
           <td class="px-4 py-3"><span class="text-xs font-semibold ${r.status.includes('Lunas') ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50'} px-2.5 py-1 rounded-full">${r.status}</span></td>
-        </tr>`).join('');
+        </tr>).join('');
     }
 
     function renderAntrean() {
       const badgeStatus = s => s === 'Disetujui' ? 'bg-emerald-100 text-emerald-800' : (s === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-700');
-      document.getElementById('tbodyAntrean').innerHTML = state.antreanData.map((a, idx) => `
+      document.getElementById('tbodyAntrean').innerHTML = state.antreanData.map((a, idx) => 
         <tr class="hover:bg-slate-50">
           <td class="px-2 py-3"><p class="font-bold text-slate-800">${idx + 1}. ${a.nama}${a.id === 'KOP-001' ? ' (Anda)' : ''}</p><p class="text-[10px] text-slate-400">${a.id}</p></td>
           <td class="px-2 py-3"><p class="font-semibold">${a.jenisLabel.replace('Pinjaman ', '')}</p><p class="text-[10px] text-slate-500">${fmt(a.nominal)}</p></td>
           <td class="px-2 py-3"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${badgeStatus(a.admin)}">${a.admin}</span></td>
           <td class="px-2 py-3"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${badgeStatus(a.ketua)}">${a.ketua}</span></td>
           <td class="px-2 py-3"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${a.badgeAkhir}">${a.statusAkhir}</span></td>
-        </tr>`).join('');
+        </tr>).join('');
     }
 
     function renderMutasi() {
-      document.getElementById('tbodyMutasi').innerHTML = state.mutasiData.map(m => `
+      document.getElementById('tbodyMutasi').innerHTML = state.mutasiData.map(m => 
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-3">${m.tgl}</td>
           <td class="px-4 py-3 font-medium">${m.ket}</td>
           <td class="px-4 py-3 text-slate-500">${m.kat}</td>
           <td class="px-4 py-3 text-right font-bold ${m.tipe === 'in' ? 'text-emerald-700' : 'text-rose-600'}">${m.tipe === 'in' ? '+' : ''}${fmt(m.nominal)}</td>
-        </tr>`).join('');
+        </tr>).join('');
     }
 
     function renderBerita(filter, btnEl) {
@@ -1898,7 +2095,7 @@
         btnEl.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-primary-dark text-white';
       }
       const list = (!filter || filter === 'Semua') ? state.beritaData : state.beritaData.filter(b => b.kat === filter);
-      document.getElementById('beritaList').innerHTML = list.map(b => `
+      document.getElementById('beritaList').innerHTML = list.map(b => 
         <article class="card p-5 flex flex-col justify-between">
           <div>
             <div class="flex justify-between items-center text-[11px] mb-2">
@@ -1909,7 +2106,7 @@
             <p class="text-xs text-slate-500 mt-2 leading-relaxed">${b.isi}</p>
           </div>
           <p class="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100">Oleh: <strong class="text-slate-600">${b.penulis}</strong></p>
-        </article>`).join('');
+        </article>).join('');
     }
 
     function submitIuran() {
@@ -1922,7 +2119,7 @@
         nominal: nom, metode: 'Transfer Bank', statusKetua: 'Menunggu Ketua', bukti: 'Bukti_transfer_online.jpg', tgl: todayLabel()
       });
       saveState(); refreshAllViews(); closeModal('modalIuran');
-      showToast(`Pengajuan pembayaran ${jenis} sebesar ${fmt(nom)} masuk ke antrean verifikasi.`);
+      showToast(Pengajuan pembayaran ${jenis} sebesar ${fmt(nom)} masuk ke antrean verifikasi.);
     }
 
     // ==================== FUNGSI PANEL ADMIN ====================
@@ -1939,7 +2136,7 @@
         dashboard: ['Ringkasan Dashboard Admin KoperasiKu', 'Ikhtisar Keuangan, Arus Kas, Anggota, & Aktivitas Pengurus Secara Real-Time'],
         persetujuan: ['Persetujuan & Antrean Pinjaman Anggota', 'Akses Pengurus • Verifikasi Berkas, Rating Kelayakan, & Keputusan Pencairan Dana'],
         simpanan: ['Kelola Simpanan, Iuran & Angsuran Anggota', 'Akses Pengurus • Verifikasi Iuran, Angsuran Pinjaman, Approval Ketua, & Batch Update Saldo'],
-        anggota: ['Manajemen Data Anggota', `Daftar & Pengelolaan Profil Anggota KoperasiKu • Total ${state.summary.totalAnggotaDisplay} Anggota Terdaftar`],
+        anggota: ['Manajemen Data Anggota', Daftar & Pengelolaan Profil Anggota KoperasiKu • Total ${state.summary.totalAnggotaDisplay} Anggota Terdaftar],
         pengaturan: ['Pengaturan Parameter Koperasi', 'Konfigurasi biaya admin, plafon pinjaman, margin internal, dan honor transaksi admin'],
         laporan: ['Laporan Keuangan, Operasional & Gaji Admin', 'Akses Pengurus • Input Pengeluaran Operasional, Perhitungan Gaji Admin, & Status Approval Ketua'],
         berita: ['Kelola Berita & Pengumuman Koperasi', 'Publikasikan pesan Ketua dan pengumuman operasional langsung ke Halaman Anggota']
@@ -1975,7 +2172,7 @@
             { label: 'Dana Keluar (Pencairan Pinjaman)', data: [780000, 1340000, 960000, 1980000, 1210000, state.summary.danaKeluarBulanIni], borderColor: '#f2b84b', backgroundColor: gOut, borderDash: [5, 4], fill: true, tension: 0.42, borderWidth: 2.2, pointRadius: 4, pointBackgroundColor: '#f2b84b', pointBorderColor: '#ffffff', pointBorderWidth: 2 }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y)}` } } }, scales: { y: { beginAtZero: true, suggestedMax: 5000000, grid: { color: '#edf2ef' }, ticks: { font: { size: 11 }, color: '#64748b', callback: v => 'Rp ' + (v / 1000000).toFixed(v % 1000000 === 0 ? 0 : 1) + 'M' } }, x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#64748b' } } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ${c.dataset.label}: ${fmt(c.parsed.y)} } } }, scales: { y: { beginAtZero: true, suggestedMax: 5000000, grid: { color: '#edf2ef' }, ticks: { font: { size: 11 }, color: '#64748b', callback: v => 'Rp ' + (v / 1000000).toFixed(v % 1000000 === 0 ? 0 : 1) + 'M' } }, x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#64748b' } } } }
       });
     }
 
@@ -1985,16 +2182,16 @@
       document.getElementById('aKpiAset').textContent = fmt(aset);
       document.getElementById('aKpiKas').textContent = fmt(state.summary.kasTersedia);
       document.getElementById('aKpiPiutang').textContent = fmt(state.summary.piutangBerjalan);
-      document.getElementById('aKpiAnggota').textContent = `${state.summary.totalAnggotaDisplay} Orang`;
-      document.getElementById('aKpiAnggotaSub').textContent = `${state.summary.sudahBayarWajib} aktif membayar iuran wajib`;
+      document.getElementById('aKpiAnggota').textContent = ${state.summary.totalAnggotaDisplay} Orang;
+      document.getElementById('aKpiAnggotaSub').textContent = ${state.summary.sudahBayarWajib} aktif membayar iuran wajib;
       document.getElementById('aDashMasuk').textContent = fmt(state.summary.danaMasukBulanIni);
       document.getElementById('aDashKeluar').textContent = fmt(state.summary.danaKeluarBulanIni);
       document.getElementById('aDashSurplus').textContent = (surplus >= 0 ? 'Rp +' : 'Rp ') + surplus.toLocaleString('id-ID');
       document.getElementById('mBerandaAset').textContent = fmt(aset);
       document.getElementById('mBerandaKas').textContent = fmt(state.summary.kasTersedia);
       document.getElementById('mBerandaPiutang').textContent = fmt(state.summary.piutangBerjalan);
-      document.getElementById('mBerandaAnggota').textContent = `${state.summary.totalAnggotaDisplay} Orang`;
-      document.getElementById('mBerandaBayarWajib').textContent = `${state.summary.sudahBayarWajib} / ${state.summary.totalAnggotaDisplay}`;
+      document.getElementById('mBerandaAnggota').textContent = ${state.summary.totalAnggotaDisplay} Orang;
+      document.getElementById('mBerandaBayarWajib').textContent = ${state.summary.sudahBayarWajib} / ${state.summary.totalAnggotaDisplay};
       document.getElementById('mBerandaMasuk').textContent = fmt(state.summary.danaMasukBulanIni);
       document.getElementById('mBerandaKeluar').textContent = fmt(state.summary.danaKeluarBulanIni);
       document.getElementById('mPinjamanKas').textContent = fmt(state.summary.kasTersedia);
@@ -2006,14 +2203,14 @@
       document.getElementById('adminNotifBadge').textContent = Math.min(99, totalNotif);
 
       const actItems = [];
-      pendingLoans.slice(0, 2).forEach(l => actItems.push({ title: `Review Pinjaman: ${l.nama} (${l.id})`, nom: fmt(l.nominal), badge: l.admin === 'Disetujui' ? 'Menunggu Persetujuan' : 'Verifikasi Dokumen', bClass: 'bg-amber-100 text-amber-800', btn: 'Tinjau', onclick: `switchAdminTab('persetujuan'); selectLoanForReview('${l.idPinjaman}')` }));
-      pendingTx.slice(0, 1).forEach(tx => actItems.push({ title: `Verifikasi ${tx.tipe}: ${tx.nama} (${tx.idAnggota})`, nom: fmt(tx.nominal), badge: 'Perlu Verifikasi', bClass: 'bg-rose-100 text-rose-700', btn: 'Cek Bukti', onclick: `switchAdminTab('simpanan')` }));
-      if (pendingLoans[2]) actItems.push({ title: `Review Pinjaman: ${pendingLoans[2].nama} (${pendingLoans[2].id})`, nom: fmt(pendingLoans[2].nominal), badge: pendingLoans[2].statusAkhir, bClass: 'bg-amber-50 text-amber-700', btn: 'Tinjau', onclick: `switchAdminTab('persetujuan'); selectLoanForReview('${pendingLoans[2].idPinjaman}')` });
+      pendingLoans.slice(0, 2).forEach(l => actItems.push({ title: Review Pinjaman: ${l.nama} (${l.id}), nom: fmt(l.nominal), badge: l.admin === 'Disetujui' ? 'Menunggu Persetujuan' : 'Verifikasi Dokumen', bClass: 'bg-amber-100 text-amber-800', btn: 'Tinjau', onclick: switchAdminTab('persetujuan'); selectLoanForReview('${l.idPinjaman}') }));
+      pendingTx.slice(0, 1).forEach(tx => actItems.push({ title: Verifikasi ${tx.tipe}: ${tx.nama} (${tx.idAnggota}), nom: fmt(tx.nominal), badge: 'Perlu Verifikasi', bClass: 'bg-rose-100 text-rose-700', btn: 'Cek Bukti', onclick: switchAdminTab('simpanan') }));
+      if (pendingLoans[2]) actItems.push({ title: Review Pinjaman: ${pendingLoans[2].nama} (${pendingLoans[2].id}), nom: fmt(pendingLoans[2].nominal), badge: pendingLoans[2].statusAkhir, bClass: 'bg-amber-50 text-amber-700', btn: 'Tinjau', onclick: switchAdminTab('persetujuan'); selectLoanForReview('${pendingLoans[2].idPinjaman}') });
 
       document.getElementById('adminDashActivities').innerHTML = actItems.length
-        ? actItems.map(it => `<div class="py-3.5 first:pt-0"><p class="text-xs font-extrabold text-slate-800">${it.title}</p><p class="text-[11px] font-semibold text-slate-500 mt-0.5">${it.nom}</p><div class="flex items-center justify-between gap-2 mt-2"><span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${it.bClass}">${it.badge}</span><button onclick="${it.onclick}" class="text-[11px] font-bold border border-slate-200 hover:bg-slate-50 px-3 py-1 rounded-lg text-slate-700 transition">${it.btn}</button></div></div>`).join('')
-        : `<p class="text-xs text-slate-400 py-8 text-center">Semua pengajuan telah diproses! ✔</p>`;
-      document.getElementById('adminDashPendingBtn').textContent = `Lihat Semua Aktivitas (${totalNotif} Pending)`;
+        ? actItems.map(it => <div class="py-3.5 first:pt-0"><p class="text-xs font-extrabold text-slate-800">${it.title}</p><p class="text-[11px] font-semibold text-slate-500 mt-0.5">${it.nom}</p><div class="flex items-center justify-between gap-2 mt-2"><span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${it.bClass}">${it.badge}</span><button onclick="${it.onclick}" class="text-[11px] font-bold border border-slate-200 hover:bg-slate-50 px-3 py-1 rounded-lg text-slate-700 transition">${it.btn}</button></div></div>).join('')
+        : <p class="text-xs text-slate-400 py-8 text-center">Semua pengajuan telah diproses! ✔</p>;
+      document.getElementById('adminDashPendingBtn').textContent = Lihat Semua Aktivitas (${totalNotif} Pending);
     }
 
     function setAdminLoanFilter(filter, btnEl) {
@@ -2029,14 +2226,14 @@
       const totalAllNom = state.antreanData.reduce((s, a) => s + a.nominal, 0);
       document.getElementById('apKpiKas').textContent = fmt(state.summary.kasTersedia);
       document.getElementById('apKpiTotalPengajuan').textContent = fmt(totalAllNom);
-      document.getElementById('apKpiBerkasSub').textContent = `${state.antreanData.length} berkas dalam antrean`;
+      document.getElementById('apKpiBerkasSub').textContent = ${state.antreanData.length} berkas dalam antrean;
       document.getElementById('apKpiPiutang').textContent = fmt(state.summary.piutangBerjalan);
-      document.getElementById('lpill-Semua').textContent = `Semua (${state.antreanData.length})`;
-      document.getElementById('lpill-Uang').textContent = `Pinjaman Uang (${uangCount})`;
-      document.getElementById('lpill-BK').textContent = `Barang & Kendaraan (${bkCount})`;
+      document.getElementById('lpill-Semua').textContent = Semua (${state.antreanData.length});
+      document.getElementById('lpill-Uang').textContent = Pinjaman Uang (${uangCount});
+      document.getElementById('lpill-BK').textContent = Barang & Kendaraan (${bkCount});
       const rows = state.antreanData.filter(a => adminLoanFilter === 'Semua' ? true : (adminLoanFilter === 'Uang' ? a.kategori === 'Uang' : a.kategori !== 'Uang'));
       const badge = s => s === 'Disetujui' ? 'bg-emerald-100 text-emerald-800' : (s === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-700');
-      document.getElementById('tbodyAdminPinjaman').innerHTML = rows.map((a, idx) => `
+      document.getElementById('tbodyAdminPinjaman').innerHTML = rows.map((a, idx) => 
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-3 font-semibold text-slate-500">${idx + 1}</td>
           <td class="px-3 py-3"><p class="font-bold text-slate-800">${a.nama}</p><p class="text-[10px] text-slate-400">${a.id}</p></td>
@@ -2044,12 +2241,12 @@
           <td class="px-3 py-3 font-medium text-slate-600">${a.tenor} Bulan</td>
           <td class="px-3 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${badge(a.admin)}">${a.admin}</span></td>
           <td class="px-3 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${badge(a.ketua)}">${a.ketua === 'Menunggu' && a.admin === 'Disetujui' ? 'Menunggu Persetujuan' : a.ketua}</span></td>
-          <td class="px-3 py-3"><div class="flex flex-col gap-1 items-center"><button onclick="selectLoanForReview('${a.idPinjaman}')" class="w-full border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[10px] px-2.5 py-1 rounded-lg">${a.admin === 'Perlu Verifikasi' ? 'Cek Berkas' : 'Tinjau'}</button>${a.admin !== 'Ditolak' && a.ketua !== 'Disetujui' ? `<button onclick="rejectLoanById('${a.idPinjaman}')" class="w-full border border-rose-200 hover:bg-rose-50 text-rose-600 font-bold text-[10px] px-2.5 py-1 rounded-lg">Tolak</button>` : ''}</div></td>
-        </tr>`).join('');
-      document.getElementById('adminLoanCountInfo').textContent = `Menampilkan 1-${rows.length} dari ${state.antreanData.length} pengajuan`;
+          <td class="px-3 py-3"><div class="flex flex-col gap-1 items-center"><button onclick="selectLoanForReview('${a.idPinjaman}')" class="w-full border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[10px] px-2.5 py-1 rounded-lg">${a.admin === 'Perlu Verifikasi' ? 'Cek Berkas' : 'Tinjau'}</button>${a.admin !== 'Ditolak' && a.ketua !== 'Disetujui' ? <button onclick="rejectLoanById('${a.idPinjaman}')" class="w-full border border-rose-200 hover:bg-rose-50 text-rose-600 font-bold text-[10px] px-2.5 py-1 rounded-lg">Tolak</button> : ''}</div></td>
+        </tr>).join('');
+      document.getElementById('adminLoanCountInfo').textContent = Menampilkan 1-${rows.length} dari ${state.antreanData.length} pengajuan;
       const sel = document.getElementById('reviewLoanSelect');
       const prev = sel.value;
-      sel.innerHTML = state.antreanData.map(a => `<option value="${a.idPinjaman}">${a.id} - ${a.nama} (${fmt(a.nominal)})</option>`).join('');
+      sel.innerHTML = state.antreanData.map(a => <option value="${a.idPinjaman}">${a.id} - ${a.nama} (${fmt(a.nominal)})</option>).join('');
       if (prev && state.antreanData.some(a => a.idPinjaman === prev)) sel.value = prev;
       renderLoanReviewPanel();
     }
@@ -2060,11 +2257,11 @@
       const loan = state.antreanData.find(a => a.idPinjaman === document.getElementById('reviewLoanSelect').value) || state.antreanData[0];
       if (!loan) { document.getElementById('loanReviewBox').innerHTML = '<p class="text-slate-400 text-center py-4">Tidak ada pengajuan.</p>'; return; }
       const totalBln = Math.round(loan.nominal / loan.tenor) + Math.round((loan.nominal * state.params.rateAnnual) / 12);
-      document.getElementById('loanReviewBox').innerHTML = `
+      document.getElementById('loanReviewBox').innerHTML = 
         <div><p class="text-[10px] text-slate-400 font-semibold">Kategori</p><p class="font-bold text-slate-800">Pinjaman ${loan.kategori}</p></div>
         <div><p class="text-[10px] text-slate-400 font-semibold">Jumlah Diajukan</p><p class="font-extrabold text-sm text-primary-dark">${fmt(loan.nominal)}</p></div>
         <div><p class="text-[10px] text-slate-400 font-semibold">Tenor & Estimasi Angsuran</p><p class="font-semibold text-slate-800">${loan.tenor} Bulan (Angsuran: ${fmt(totalBln)}/bln)</p></div>
-        <div><p class="text-[10px] text-slate-400 font-semibold">Rating Anggota</p><p class="font-bold text-slate-800">⭐ ${loan.rating}</p></div>`;
+        <div><p class="text-[10px] text-slate-400 font-semibold">Rating Anggota</p><p class="font-bold text-slate-800">⭐ ${loan.rating}</p></div>;
       const bAdmin = document.getElementById('btnApproveLoanAdmin'), bKetua = document.getElementById('btnApproveLoanKetua'), bReject = document.getElementById('btnRejectLoan');
       if (loan.ketua === 'Disetujui' || loan.admin === 'Ditolak' || loan.ketua === 'Ditolak') { bAdmin.classList.add('hidden'); bKetua.classList.add('hidden'); bReject.classList.add('hidden'); }
       else if (loan.admin === 'Disetujui') { bAdmin.classList.add('hidden'); bKetua.classList.remove('hidden'); bReject.classList.remove('hidden'); }
@@ -2075,7 +2272,7 @@
       const loan = state.antreanData.find(a => a.idPinjaman === document.getElementById('reviewLoanSelect').value);
       if (!loan) return;
       loan.admin = 'Disetujui'; loan.statusAkhir = 'Menunggu Ketua'; loan.badgeAkhir = 'bg-amber-100 text-amber-800';
-      saveState(); refreshAllViews(); showToast(`Pinjaman ${loan.nama} disetujui Admin & diteruskan ke Ketua.`);
+      saveState(); refreshAllViews(); showToast(Pinjaman ${loan.nama} disetujui Admin & diteruskan ke Ketua.);
     }
 
     function approveLoanByKetua() {
@@ -2089,7 +2286,7 @@
       const loan = state.antreanData.find(a => a.idPinjaman === idPinj);
       if (!loan) return;
       loan.admin = 'Ditolak'; loan.ketua = 'Ditolak'; loan.statusAkhir = 'Ditolak'; loan.badgeAkhir = 'bg-rose-100 text-rose-700';
-      saveState(); refreshAllViews(); showToast(`Pengajuan ${loan.nama} ditolak.`);
+      saveState(); refreshAllViews(); showToast(Pengajuan ${loan.nama} ditolak.);
     }
 
     function setTxInputMode(mode) {
@@ -2115,11 +2312,11 @@
       const val = document.getElementById('txAngsuranKe').value.split('|');
       const nom = Number(document.getElementById('txNominalAngsuran').value || 0);
       const untung = Number(val[3] || 25000);
-      document.getElementById('txAngsuranHint').textContent = `Pokok ${fmt(Math.max(0, nom - untung))} + Keuntungan Koperasi ${fmt(untung)}`;
+      document.getElementById('txAngsuranHint').textContent = Pokok ${fmt(Math.max(0, nom - untung))} + Keuntungan Koperasi ${fmt(untung)};
     }
 
     function populateTxMemberSelect() {
-      document.getElementById('txMemberSelect').innerHTML = state.anggotaData.map(m => `<option value="${m.id}|${m.nama}">${m.id} - ${m.nama}</option>`).join('');
+      document.getElementById('txMemberSelect').innerHTML = state.anggotaData.map(m => <option value="${m.id}|${m.nama}">${m.id} - ${m.nama}</option>).join('');
     }
 
     function setAdminTxFilter(filter, btnEl) {
@@ -2133,10 +2330,10 @@
       populateTxMemberSelect();
       const rows = adminTxFilter === 'Semua' ? state.adminTxData : state.adminTxData.filter(t => t.tipe === adminTxFilter);
       const verifiedSum = state.adminTxData.filter(t => t.statusKetua === 'Disetujui Ketua').reduce((s, t) => s + t.nominal, 0);
-      document.getElementById('txpill-Semua').textContent = `Semua (${state.adminTxData.length})`;
-      document.getElementById('txpill-Iuran').textContent = `Setoran Iuran (${state.adminTxData.filter(t => t.tipe === 'Iuran').length})`;
-      document.getElementById('txpill-Angsuran').textContent = `Pembayaran Angsuran (${state.adminTxData.filter(t => t.tipe === 'Angsuran').length})`;
-      document.getElementById('tbodyAdminTx').innerHTML = rows.map((t, i) => `
+      document.getElementById('txpill-Semua').textContent = Semua (${state.adminTxData.length});
+      document.getElementById('txpill-Iuran').textContent = Setoran Iuran (${state.adminTxData.filter(t => t.tipe === 'Iuran').length});
+      document.getElementById('txpill-Angsuran').textContent = Pembayaran Angsuran (${state.adminTxData.filter(t => t.tipe === 'Angsuran').length});
+      document.getElementById('tbodyAdminTx').innerHTML = rows.map((t, i) => 
         <tr class="hover:bg-slate-50">
           <td class="px-2.5 py-3 font-semibold text-slate-500">${i + 1}</td>
           <td class="px-2.5 py-3"><p class="font-bold text-slate-800">${t.nama}</p><p class="text-[10px] text-slate-400">${t.idAnggota}</p></td>
@@ -2146,12 +2343,12 @@
           <td class="px-2.5 py-3"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${t.statusKetua === 'Disetujui Ketua' ? 'bg-emerald-100 text-emerald-800' : (t.statusKetua === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')}">${t.statusKetua}</span></td>
           <td class="px-2.5 py-3 text-center">
             ${t.statusKetua === 'Menunggu Ketua'
-              ? `<button onclick="verifyAdminTx('${t.idTx}', true)" class="bg-primary-dark text-white text-[10px] font-bold px-2.5 py-1 rounded-lg mr-1">Verifikasi</button><button onclick="verifyAdminTx('${t.idTx}', false)" class="border border-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>`
-              : `<button onclick="window.print()" class="border border-slate-200 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-lg">Cetak</button>`}
+              ? <button onclick="verifyAdminTx('${t.idTx}', true)" class="bg-primary-dark text-white text-[10px] font-bold px-2.5 py-1 rounded-lg mr-1">Verifikasi</button><button onclick="verifyAdminTx('${t.idTx}', false)" class="border border-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>
+              : <button onclick="window.print()" class="border border-slate-200 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-lg">Cetak</button>}
           </td>
-        </tr>`).join('');
-      document.getElementById('adminTxFooterInfo').textContent = `Menampilkan 1-${rows.length} dari ${state.adminTxData.length} transaksi`;
-      document.getElementById('adminTxTotalVerified').textContent = `Total Terverifikasi: ${fmt(verifiedSum)}`;
+        </tr>).join('');
+      document.getElementById('adminTxFooterInfo').textContent = Menampilkan 1-${rows.length} dari ${state.adminTxData.length} transaksi;
+      document.getElementById('adminTxTotalVerified').textContent = Total Terverifikasi: ${fmt(verifiedSum)};
     }
 
     function submitAdminTx(e) {
@@ -2166,7 +2363,7 @@
         nominal: Number(txInputMode === 'Angsuran' ? document.getElementById('txNominalAngsuran').value : document.getElementById('txNominalIuran').value),
         metode, statusKetua: 'Menunggu Ketua', bukti: 'Bukti_transfer_admin.jpg', tgl: todayLabel()
       });
-      saveState(); refreshAllViews(); showToast(`Transaksi ${txInputMode} (${nama}) tersimpan & menunggu approval Ketua.`);
+      saveState(); refreshAllViews(); showToast(Transaksi ${txInputMode} (${nama}) tersimpan & menunggu approval Ketua.);
     }
 
     function verifyAdminTx(idTx, approved) {
@@ -2177,9 +2374,9 @@
         state.summary.kasTersedia += tx.nominal;
         state.summary.danaMasukBulanIni += tx.nominal;
         if (tx.tipe === 'Iuran') state.summary.baseVerifiedIuran += 1; else state.summary.baseVerifiedAngsuran += 1;
-        state.mutasiData.unshift({ tgl: todayLabel(), ket: `${tx.judul} - ${tx.nama}`, kat: tx.tipe === 'Iuran' ? 'Iuran Masuk' : 'Angsuran', nominal: tx.nominal, tipe: 'in' });
-        showToast(`Transaksi ${tx.nama} (${fmt(tx.nominal)}) disetujui & saldo kas diperbarui!`);
-      } else { tx.statusKetua = 'Ditolak'; showToast(`Transaksi ${tx.nama} ditolak.`); }
+        state.mutasiData.unshift({ tgl: todayLabel(), ket: ${tx.judul} - ${tx.nama}, kat: tx.tipe === 'Iuran' ? 'Iuran Masuk' : 'Angsuran', nominal: tx.nominal, tipe: 'in' });
+        showToast(Transaksi ${tx.nama} (${fmt(tx.nominal)}) disetujui & saldo kas diperbarui!);
+      } else { tx.statusKetua = 'Ditolak'; showToast(Transaksi ${tx.nama} ditolak.); }
       saveState(); refreshAllViews();
     }
 
@@ -2215,15 +2412,15 @@
     function renderAdminAnggota() {
       const q = (document.getElementById('anggotaSearchInput').value || '').toLowerCase().trim();
       const nonAktif = state.anggotaData.filter(a => a.status === 'Nonaktif').length;
-      document.getElementById('agKpiTotal').textContent = `${state.summary.totalAnggotaDisplay} Orang`;
-      document.getElementById('agKpiSub').textContent = `${state.summary.totalAnggotaDisplay - nonAktif} Aktif • ${nonAktif} Nonaktif`;
-      document.getElementById('agpill-Semua').textContent = `Semua (${state.anggotaData.length})`;
-      document.getElementById('agpill-Aktif').textContent = `Aktif (${state.anggotaData.length - nonAktif})`;
-      document.getElementById('agpill-Nonaktif').textContent = `Nonaktif (${nonAktif})`;
+      document.getElementById('agKpiTotal').textContent = ${state.summary.totalAnggotaDisplay} Orang;
+      document.getElementById('agKpiSub').textContent = ${state.summary.totalAnggotaDisplay - nonAktif} Aktif • ${nonAktif} Nonaktif;
+      document.getElementById('agpill-Semua').textContent = Semua (${state.anggotaData.length});
+      document.getElementById('agpill-Aktif').textContent = Aktif (${state.anggotaData.length - nonAktif});
+      document.getElementById('agpill-Nonaktif').textContent = Nonaktif (${nonAktif});
       const rows = state.anggotaData.filter(a => (adminAnggotaFilter === 'Semua' || a.status === adminAnggotaFilter) && (!q || a.nama.toLowerCase().includes(q) || a.id.toLowerCase().includes(q)));
       document.getElementById('tbodyAdminAnggota').innerHTML = rows.map(a => {
         const idx = state.anggotaData.indexOf(a);
-        return `<tr class="hover:bg-slate-50"><td class="px-3 py-3 font-bold">${a.id}</td><td class="px-3 py-3 font-bold">${a.nama}</td><td class="px-3 py-3">${a.gabung}</td><td class="px-3 py-3">⭐ ${a.rating}</td><td class="px-3 py-3">${a.telp}</td><td class="px-3 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${a.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${a.status}</span></td><td class="px-3 py-3 text-right"><button onclick="openEditMemberModal(${idx})" class="border border-slate-200 text-slate-700 font-bold text-[11px] px-2.5 py-1 rounded-lg mr-1">✎ Edit</button><button onclick="openMemberDigitalCard(${idx})" class="bg-mint-soft text-primary-dark font-bold text-[11px] px-2.5 py-1 rounded-lg">🪪 Kartu</button></td></tr>`;
+        return <tr class="hover:bg-slate-50"><td class="px-3 py-3 font-bold">${a.id}</td><td class="px-3 py-3 font-bold">${a.nama}</td><td class="px-3 py-3">${a.gabung}</td><td class="px-3 py-3">⭐ ${a.rating}</td><td class="px-3 py-3">${a.telp}</td><td class="px-3 py-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${a.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${a.status}</span></td><td class="px-3 py-3 text-right"><button onclick="openEditMemberModal(${idx})" class="border border-slate-200 text-slate-700 font-bold text-[11px] px-2.5 py-1 rounded-lg mr-1">✎ Edit</button><button onclick="openMemberDigitalCard(${idx})" class="bg-mint-soft text-primary-dark font-bold text-[11px] px-2.5 py-1 rounded-lg">🪪 Kartu</button></td></tr>;
       }).join('');
     }
 
@@ -2244,7 +2441,7 @@
     }
     function openMemberDigitalCard(idx) {
       const m = state.anggotaData[idx];
-      document.getElementById('cardPreviewContent').innerHTML = `<div class="bg-gradient-to-br from-primary-dark to-emerald-800 text-white rounded-2xl p-5 shadow-md"><h4 class="text-lg font-extrabold">${state.params.namaKoperasi.toUpperCase()}</h4><p class="text-xl font-extrabold mt-5">${m.nama.toUpperCase()}</p><p class="text-xs text-emerald-100">No. Anggota: ${m.id} • ★ ${m.rating}</p></div>`;
+      document.getElementById('cardPreviewContent').innerHTML = <div class="bg-gradient-to-br from-primary-dark to-emerald-800 text-white rounded-2xl p-5 shadow-md"><h4 class="text-lg font-extrabold">${state.params.namaKoperasi.toUpperCase()}</h4><p class="text-xl font-extrabold mt-5">${m.nama.toUpperCase()}</p><p class="text-xs text-emerald-100">No. Anggota: ${m.id} • ★ ${m.rating}</p></div>;
       openModal('modalCardPreview');
     }
     function exportAnggotaExcel() { if (typeof XLSX === 'undefined') return; const ws = XLSX.utils.json_to_sheet(state.anggotaData); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Data_Anggota'); XLSX.writeFile(wb, 'Data_Anggota_KoperasiKu.xlsx'); }
@@ -2277,25 +2474,25 @@
 
     function renderAdminLaporan() {
       const fee = state.params.feeAdminPerTx, nIur = state.summary.baseVerifiedIuran, nAng = state.summary.baseVerifiedAngsuran;
-      document.getElementById('gajiIuranSub').textContent = `${nIur} transaksi iuran terverifikasi`;
-      document.getElementById('gajiIuranCalc').textContent = `${nIur} x ${fmt(fee)} = ${fmt(nIur * fee)}`;
-      document.getElementById('gajiAngsSub').textContent = `${nAng} transaksi angsuran terverifikasi`;
-      document.getElementById('gajiAngsCalc').textContent = `${nAng} x ${fmt(fee)} = ${fmt(nAng * fee)}`;
+      document.getElementById('gajiIuranSub').textContent = ${nIur} transaksi iuran terverifikasi;
+      document.getElementById('gajiIuranCalc').textContent = ${nIur} x ${fmt(fee)} = ${fmt(nIur * fee)};
+      document.getElementById('gajiAngsSub').textContent = ${nAng} transaksi angsuran terverifikasi;
+      document.getElementById('gajiAngsCalc').textContent = ${nAng} x ${fmt(fee)} = ${fmt(nAng * fee)};
       document.getElementById('gajiTotalNominal').textContent = fmt((nIur + nAng) * fee);
       const totalExp = state.pengeluaranData.reduce((s, x) => s + x.nominal, 0);
-      document.getElementById('tbodyAdminPengeluaran').innerHTML = state.pengeluaranData.map(x => `
+      document.getElementById('tbodyAdminPengeluaran').innerHTML = state.pengeluaranData.map(x => 
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-3 font-medium">${x.tgl}</td><td class="px-3 py-3 font-semibold">${x.kategori}</td><td class="px-3 py-3">${x.ket}</td><td class="px-3 py-3 font-bold">${fmt(x.nominal)}</td>
           <td class="px-3 py-3"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${x.status === 'Disetujui Ketua' ? 'bg-emerald-100 text-emerald-800' : (x.status === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')}">${x.status}</span></td>
-          <td class="px-3 py-3 text-right">${x.status === 'Menunggu Ketua' ? `<button onclick="deletePengeluaran('${x.idExp}')" class="border border-rose-200 text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">🗑 Batal</button>` : `<button onclick="window.print()" class="border border-slate-200 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-lg">🖨 Cetak</button>`}</td>
-        </tr>`).join('');
-      document.getElementById('adminExpFooter').textContent = `Menampilkan 1-${state.pengeluaranData.length} catatan pengeluaran • Total: ${fmt(totalExp)}`;
+          <td class="px-3 py-3 text-right">${x.status === 'Menunggu Ketua' ? <button onclick="deletePengeluaran('${x.idExp}')" class="border border-rose-200 text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">🗑 Batal</button> : <button onclick="window.print()" class="border border-slate-200 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-lg">🖨 Cetak</button>}</td>
+        </tr>).join('');
+      document.getElementById('adminExpFooter').textContent = Menampilkan 1-${state.pengeluaranData.length} catatan pengeluaran • Total: ${fmt(totalExp)};
     }
     function prefillGajiAdminForm() {
       const fee = state.params.feeAdminPerTx, nIur = state.summary.baseVerifiedIuran, nAng = state.summary.baseVerifiedAngsuran;
       document.getElementById('expKategori').value = 'Gaji Admin';
       document.getElementById('expNominal').value = (nIur + nAng) * fee;
-      document.getElementById('expKeterangan').value = `Gaji Admin KOP-ADM01 (${nIur} Iuran + ${nAng} Angsuran x ${fmt(fee)})`;
+      document.getElementById('expKeterangan').value = Gaji Admin KOP-ADM01 (${nIur} Iuran + ${nAng} Angsuran x ${fmt(fee)});
     }
     function submitPengeluaran(e) {
       e.preventDefault();
@@ -2306,11 +2503,11 @@
     function exportLaporanExcel() { if (typeof XLSX === 'undefined') return; const ws = XLSX.utils.json_to_sheet(state.pengeluaranData); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Laporan'); XLSX.writeFile(wb, 'Laporan_Keuangan_KoperasiKu.xlsx'); }
 
     function renderAdminBerita() {
-      document.getElementById('adminBeritaList').innerHTML = state.beritaData.map((b, i) => `
+      document.getElementById('adminBeritaList').innerHTML = state.beritaData.map((b, i) => 
         <div class="border border-slate-100 rounded-xl p-4 flex justify-between gap-3 bg-slate-50/60">
           <div><span class="font-bold px-2.5 py-0.5 rounded-full text-[10px] ${b.kat === 'Pesan Ketua' ? 'bg-emerald-100 text-primary-dark' : 'bg-amber-100 text-amber-800'}">${b.kat}</span><h4 class="text-sm font-bold mt-1">${b.judul}</h4><p class="text-xs text-slate-500">${b.isi}</p></div>
           <button onclick="deleteBerita(${i})" class="shrink-0 border border-rose-200 text-rose-600 text-[11px] font-bold px-3 py-1.5 rounded-lg h-fit">Hapus</button>
-        </div>`).join('');
+        </div>).join('');
     }
     function submitBerita(e) {
       e.preventDefault();
@@ -2348,14 +2545,14 @@
       const pendingExp = state.pengeluaranData.filter(x => x.status === 'Menunggu Ketua');
       document.getElementById('kKpiAset').textContent = fmt(aset);
       document.getElementById('kKpiKas').textContent = fmt(state.summary.kasTersedia);
-      document.getElementById('kKpiPendingPinj').textContent = `${pendingPinj.length} Berkas`;
-      document.getElementById('kKpiPendingExp').textContent = `${pendingExp.length} Berkas`;
+      document.getElementById('kKpiPendingPinj').textContent = ${pendingPinj.length} Berkas;
+      document.getElementById('kKpiPendingExp').textContent = ${pendingExp.length} Berkas;
       document.getElementById('ketuaBadgePinjaman').textContent = pendingPinj.length;
       document.getElementById('ketuaBadgeTx').textContent = pendingTx.length;
       document.getElementById('ketuaBadgeExp').textContent = pendingExp.length;
 
       const sortedLoans = [...state.antreanData].sort((a, b) => (b.rating - a.rating) || (a.nominal - b.nominal) || (a.tenor - b.tenor));
-      document.getElementById('tbodyKetuaPinjaman').innerHTML = sortedLoans.map((a, idx) => `
+      document.getElementById('tbodyKetuaPinjaman').innerHTML = sortedLoans.map((a, idx) => 
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-3 font-extrabold text-primary-dark">#${idx + 1}</td>
           <td class="px-3 py-3"><p class="font-bold text-slate-800">${a.nama}</p><p class="text-[10px] text-slate-400">${a.id}</p></td>
@@ -2366,12 +2563,12 @@
           <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.ketua === 'Disetujui' ? 'bg-emerald-100 text-emerald-800' : (a.ketua === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-700')}">${a.ketua}</span></td>
           <td class="px-3 py-3 text-center whitespace-nowrap">
             ${a.ketua === 'Menunggu' && a.admin !== 'Ditolak'
-              ? `<button onclick="ketuaDecideLoan('${a.idPinjaman}', true)" class="bg-primary-dark hover:bg-primary-mid text-white text-[10px] font-bold px-2.5 py-1 rounded-lg mr-1">Setujui & Cairkan</button><button onclick="ketuaDecideLoan('${a.idPinjaman}', false)" class="border border-rose-200 hover:bg-rose-50 text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>`
-              : `<span class="text-[10px] font-semibold text-slate-400">Selesai</span>`}
+              ? <button onclick="ketuaDecideLoan('${a.idPinjaman}', true)" class="bg-primary-dark hover:bg-primary-mid text-white text-[10px] font-bold px-2.5 py-1 rounded-lg mr-1">Setujui & Cairkan</button><button onclick="ketuaDecideLoan('${a.idPinjaman}', false)" class="border border-rose-200 hover:bg-rose-50 text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>
+              : <span class="text-[10px] font-semibold text-slate-400">Selesai</span>}
           </td>
-        </tr>`).join('');
+        </tr>).join('');
 
-      document.getElementById('tbodyKetuaTx').innerHTML = state.adminTxData.map(t => `
+      document.getElementById('tbodyKetuaTx').innerHTML = state.adminTxData.map(t => 
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-3">${t.tgl}</td>
           <td class="px-3 py-3"><p class="font-bold">${t.nama}</p><p class="text-[10px] text-slate-400">${t.idAnggota}</p></td>
@@ -2379,21 +2576,21 @@
           <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.statusKetua === 'Disetujui Ketua' ? 'bg-emerald-100 text-emerald-800' : (t.statusKetua === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')}">${t.statusKetua}</span></td>
           <td class="px-3 py-3 text-center whitespace-nowrap">
             ${t.statusKetua === 'Menunggu Ketua'
-              ? `<button onclick="verifyAdminTx('${t.idTx}', true)" class="bg-primary-dark text-white text-[10px] font-bold px-2.5 py-1 rounded-lg mr-1">Setujui</button><button onclick="verifyAdminTx('${t.idTx}', false)" class="border border-rose-200 text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>`
-              : `<span class="text-[10px] text-slate-400">Selesai</span>`}
+              ? <button onclick="verifyAdminTx('${t.idTx}', true)" class="bg-primary-dark text-white text-[10px] font-bold px-2.5 py-1 rounded-lg mr-1">Setujui</button><button onclick="verifyAdminTx('${t.idTx}', false)" class="border border-rose-200 text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>
+              : <span class="text-[10px] text-slate-400">Selesai</span>}
           </td>
-        </tr>`).join('');
+        </tr>).join('');
 
-      document.getElementById('tbodyKetuaExp').innerHTML = state.pengeluaranData.map(x => `
+      document.getElementById('tbodyKetuaExp').innerHTML = state.pengeluaranData.map(x => 
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-3">${x.tgl}</td><td class="px-3 py-3 font-semibold">${x.kategori}</td><td class="px-3 py-3">${x.ket}</td><td class="px-3 py-3 font-bold">${fmt(x.nominal)}</td>
           <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${x.status === 'Disetujui Ketua' ? 'bg-emerald-100 text-emerald-800' : (x.status === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')}">${x.status}</span></td>
           <td class="px-3 py-3 text-center whitespace-nowrap">
             ${x.status === 'Menunggu Ketua'
-              ? `<button onclick="ketuaDecideExp('${x.idExp}', true)" class="bg-primary-dark text-white text-[10px] font-bold px-2.5 py-1 rounded-lg mr-1">Setujui</button><button onclick="ketuaDecideExp('${x.idExp}', false)" class="border border-rose-200 text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>`
-              : `<span class="text-[10px] text-slate-400">Selesai</span>`}
+              ? <button onclick="ketuaDecideExp('${x.idExp}', true)" class="bg-primary-dark text-white text-[10px] font-bold px-2.5 py-1 rounded-lg mr-1">Setujui</button><button onclick="ketuaDecideExp('${x.idExp}', false)" class="border border-rose-200 text-rose-600 text-[10px] font-bold px-2.5 py-1 rounded-lg">Tolak</button>
+              : <span class="text-[10px] text-slate-400">Selesai</span>}
           </td>
-        </tr>`).join('');
+        </tr>).join('');
     }
 
     function ketuaDecideLoan(idPinj, approved) {
@@ -2402,9 +2599,9 @@
         loan.ketua = 'Disetujui'; loan.statusAkhir = 'Dibayarkan'; loan.badgeAkhir = 'bg-primary-dark text-white';
         state.summary.kasTersedia = Math.max(0, state.summary.kasTersedia - loan.nominal);
         state.summary.piutangBerjalan += loan.nominal; state.summary.danaKeluarBulanIni += loan.nominal;
-        state.mutasiData.unshift({ tgl: todayLabel(), ket: `Pencairan Pinjaman ${loan.kategori} - ${loan.nama}`, kat: 'Pencairan Pinjaman', nominal: -loan.nominal, tipe: 'out' });
-        showToast(`Pinjaman ${loan.nama} (${fmt(loan.nominal)}) disetujui Ketua & dicairkan!`);
-      } else { loan.ketua = 'Ditolak'; loan.statusAkhir = 'Ditolak'; loan.badgeAkhir = 'bg-rose-100 text-rose-700'; showToast(`Pengajuan pinjaman ${loan.nama} ditolak Ketua.`); }
+        state.mutasiData.unshift({ tgl: todayLabel(), ket: Pencairan Pinjaman ${loan.kategori} - ${loan.nama}, kat: 'Pencairan Pinjaman', nominal: -loan.nominal, tipe: 'out' });
+        showToast(Pinjaman ${loan.nama} (${fmt(loan.nominal)}) disetujui Ketua & dicairkan!);
+      } else { loan.ketua = 'Ditolak'; loan.statusAkhir = 'Ditolak'; loan.badgeAkhir = 'bg-rose-100 text-rose-700'; showToast(Pengajuan pinjaman ${loan.nama} ditolak Ketua.); }
       saveState(); refreshAllViews();
     }
 
@@ -2414,9 +2611,9 @@
         exp.status = 'Disetujui Ketua';
         state.summary.kasTersedia = Math.max(0, state.summary.kasTersedia - exp.nominal);
         state.summary.danaKeluarBulanIni += exp.nominal;
-        state.mutasiData.unshift({ tgl: todayLabel(), ket: `${exp.kategori} - ${exp.ket}`, kat: 'Pengeluaran Operasional', nominal: -exp.nominal, tipe: 'out' });
-        showToast(`Pengeluaran ${exp.kategori} (${fmt(exp.nominal)}) disetujui Ketua.`);
-      } else { exp.status = 'Ditolak'; showToast(`Pengeluaran ${exp.kategori} ditolak Ketua.`); }
+        state.mutasiData.unshift({ tgl: todayLabel(), ket: ${exp.kategori} - ${exp.ket}, kat: 'Pengeluaran Operasional', nominal: -exp.nominal, tipe: 'out' });
+        showToast(Pengeluaran ${exp.kategori} (${fmt(exp.nominal)}) disetujui Ketua.);
+      } else { exp.status = 'Ditolak'; showToast(Pengeluaran ${exp.kategori} ditolak Ketua.); }
       saveState(); refreshAllViews();
     }
 
@@ -2440,7 +2637,8 @@
     }
 
     refreshAllViews();
-        // ==================== KONFIGURASI FIREBASE ====================
+
+    // ==================== KONFIGURASI FIREBASE ====================
     const firebaseConfig = {
       apiKey: "AIzaSyCuG52d2N6RYs651wkS3Iks4KmYuQyF8AQ",
       authDomain: "koperasiku-5ca57.firebaseapp.com",
@@ -2457,107 +2655,6 @@
     }
     const auth = firebase.auth();
     const db = firebase.database();
-
-    // ==================== GANTI FUNGSI LOGIN & LOGOUT ====================
-      function setLoginRole(role) {
-      loginRoleChoice = role;
-      const bAng = document.getElementById('loginRoleAnggota');
-      const bAdm = document.getElementById('loginRoleAdmin');
-      const bKtu = document.getElementById('loginRoleKetua');
-      const activeCls = 'py-2 rounded-xl text-[11px] font-bold border-2 border-emerald-900 bg-mint-soft text-primary-dark transition';
-      const idleCls = 'py-2 rounded-xl text-[11px] font-bold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
-
-      bAng.className = role === 'anggota' ? activeCls : idleCls;
-      bAdm.className = role === 'admin' ? activeCls : idleCls;
-      bKtu.className = role === 'ketua' ? activeCls : idleCls;
-
-      if (role === 'admin') {
-        document.getElementById('loginSubmitBtn').textContent = 'Masuk ke Panel Admin';
-      } else if (role === 'ketua') {
-        document.getElementById('loginSubmitBtn').textContent = 'Masuk ke Panel Ketua';
-      } else {
-        document.getElementById('loginSubmitBtn').textContent = 'Masuk ke Halaman Anggota';
-      }
-    }
-
-         function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const errEl = document.getElementById('loginError');
-      const btn = document.getElementById('loginSubmitBtn');
-
-      errEl.classList.add('hidden');
-      btn.disabled = true;
-      const originalText = btn.textContent;
-      btn.textContent = 'Memverifikasi...';
-
-      auth.signInWithEmailAndPassword(email, password)
-        .then(async (userCredential) => {
-          const user = userCredential.user;
-          let role = 'anggota'; // Default paling aman selalu anggota
-
-          try {
-            const snap = await db.ref('Koperasi_App/Users/' + user.uid).once('value');
-            if (snap.exists() && snap.val().role) {
-              role = snap.val().role.toLowerCase().trim();
-            }
-          } catch (dbErr) {
-            console.warn('Gagal membaca role dari DB:', dbErr);
-            role = 'anggota';
-          }
-
-          // Tolak jika user memilih tab Admin/Ketua tapi role aslinya bukan itu
-          if (loginRoleChoice !== role) {
-            btn.disabled = false;
-            btn.textContent = originalText;
-            errEl.textContent = 'Akses ditolak! Akun ini terdaftar sebagai ' + role.toUpperCase() + ', bukan ' + loginRoleChoice.toUpperCase() + '.';
-            errEl.classList.remove('hidden');
-            await auth.signOut();
-            return;
-          }
-
-          btn.disabled = false;
-          btn.textContent = originalText;
-
-          if (role === 'ketua') {
-            enterKetuaPanel();
-          } else if (role === 'admin') {
-            enterAdminPanel();
-          } else {
-            hideAllShells();
-            const app = document.getElementById('appShell');
-            app.classList.remove('hidden');
-            app.classList.add('flex');
-            switchTab('beranda');
-            refreshAllViews();
-          }
-          showToast('Berhasil masuk sebagai ' + user.email);
-        })
-        .catch((error) => {
-          btn.disabled = false;
-          btn.textContent = originalText;
-          let pesan = 'Email atau kata sandi salah.';
-          if (error.code === 'auth/invalid-email') pesan = 'Format email tidak valid.';
-          if (error.code === 'auth/user-not-found') pesan = 'Akun belum terdaftar di Firebase.';
-          if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') pesan = 'Kata sandi salah atau akun tidak cocok.';
-          errEl.textContent = pesan;
-          errEl.classList.remove('hidden');
-        });
-    }
-
-       function logoutApp() {
-      if (confirm('Apakah Anda yakin ingin keluar dari halaman web KoperasiKu?')) {
-        auth.signOut().then(() => {
-          hideAllShells();
-          const login = document.getElementById('loginScreen');
-          login.classList.remove('hidden');
-          login.classList.add('flex');
-          document.getElementById('loginPass').value = '';
-          showToast('Anda telah keluar.');
-        });
-      }
-    }
   </script>
 </body>
 </html>
