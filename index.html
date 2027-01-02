@@ -44,6 +44,50 @@
       tr { break-inside: avoid !important; page-break-inside: avoid !important; }
       .overflow-x-auto { overflow: visible !important; }
     }
+        /* ===== Perapihan Tampilan Mobile (APK) ===== */
+    @media (max-width: 767px) {
+      aside {
+        border-radius: 0 0 18px 18px;
+        box-shadow: 0 4px 16px rgba(20, 67, 42, 0.18);
+      }
+      aside > div:first-child > div:first-child {
+        padding: 12px 16px !important;
+      }
+      aside nav {
+        display: flex !important;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+        padding: 8px 12px 12px !important;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+      aside nav button {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        padding: 8px 12px !important;
+        font-size: 12px !important;
+        border-radius: 999px !important;
+      }
+      aside > div:last-child {
+        padding: 10px 16px 14px !important;
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      aside > div:last-child button {
+        width: auto !important;
+        padding: 7px 12px !important;
+        font-size: 11px !important;
+      }
+      main {
+        padding: 16px 14px !important;
+      }
+      main header h2 {
+        font-size: 1.25rem !important;
+      }
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -375,17 +419,17 @@
                   <button type="button" onclick="setKategori('Uang')" id="cat-Uang" class="cat-btn cat-active border-2 border-slate-200 rounded-xl p-3 text-left transition">
                     <p class="text-xs font-bold">💵 Pinjaman Uang</p>
                     <p class="text-[10px] text-slate-500 mt-0.5">Tunai & Modal Usaha</p>
-                    <p class="text-[10px] font-semibold text-emerald-700 mt-1" id="catAdminUang">Admin: Rp 5.000</p>
+                    <p class="text-[10px] font-semibold text-emerald-700 mt-1" id="catAdminUang">Admin: Rp 1.500 / bln tenor</p>
                   </button>
                   <button type="button" onclick="setKategori('Barang')" id="cat-Barang" class="cat-btn border-2 border-slate-200 rounded-xl p-3 text-left transition hover:bg-slate-50">
                     <p class="text-xs font-bold">📦 Pinjaman Barang</p>
                     <p class="text-[10px] text-slate-500 mt-0.5">Elektronik & Alat Kerja</p>
-                    <p class="text-[10px] font-semibold text-emerald-700 mt-1" id="catAdminBarang">Admin: Rp 5.000</p>
+                    <p class="text-[10px] font-semibold text-emerald-700 mt-1" id="catAdminBarang">Admin: Rp 1.500 / bln tenor</p>
                   </button>
                   <button type="button" onclick="setKategori('Kendaraan')" id="cat-Kendaraan" class="cat-btn border-2 border-slate-200 rounded-xl p-3 text-left transition hover:bg-slate-50">
                     <p class="text-xs font-bold">🏍️ Kendaraan</p>
                     <p class="text-[10px] text-slate-500 mt-0.5">Motor atau Mobil</p>
-                    <p class="text-[10px] font-semibold text-emerald-700 mt-1" id="catAdminKendaraan">Admin: Rp 15.000</p>
+                    <p class="text-[10px] font-semibold text-emerald-700 mt-1" id="catAdminKendaraan">Admin: Rp 1.500 / bln tenor</p>
                   </button>
                 </div>
               </div>
@@ -406,6 +450,11 @@
                   <button type="button" onclick="setTenor(24)" class="tenor-btn py-2 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-slate-50" data-tenor="24">24 Bulan</button>
                 </div>
               </div>
+              <div id="simKeuntunganBebasWrap" class="bg-mint-soft/40 border border-emerald-200 rounded-xl p-3.5 space-y-1.5">
+                <label for="simKeuntunganBebas" class="text-xs font-bold text-primary-dark block">Keuntungan Koperasi / Bulan (Sukarela — Bebas)</label>
+                <input type="number" id="simKeuntunganBebas" min="0" step="1000" value="0" oninput="updateSimulasi()" placeholder="0 (Bebas / seikhlasnya)" class="w-full border border-emerald-200 bg-white rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700" />
+                <p class="text-[10px] text-slate-500">*Khusus Pinjaman Uang tidak ada bunga/keuntungan tetap. Bebas diisi sesuai keinginan anggota (boleh Rp 0).</p>
+              </div>
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-sm">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-1">📊 Hasil Simulasi Angsuran</p>
                 <div class="flex justify-between text-xs">
@@ -413,18 +462,18 @@
                   <span class="font-semibold text-slate-800" id="simPokok">Rp 416.667 / bulan</span>
                 </div>
                 <div class="flex justify-between text-xs">
-                  <span class="text-slate-600">Keuntungan Koperasi / bulan</span>
+                  <span class="text-slate-600" id="simKeuntunganLabel">Keuntungan Koperasi / bulan</span>
                   <span class="font-semibold text-slate-800" id="simKeuntungan">Rp 27.083 / bulan</span>
                 </div>
                 <div class="flex justify-between text-xs">
-                  <span class="text-slate-600">Biaya Administrasi (<span id="simAdminLabel">Uang</span>)</span>
-                  <span class="font-semibold text-slate-800" id="simAdmin">Rp 5.000</span>
+                  <span class="text-slate-600">Biaya Administrasi (<span id="simAdminLabel">12 bln × (Rp 1.000 + Rp 500)</span>)</span>
+                  <span class="font-semibold text-slate-800" id="simAdmin">Rp 18.000</span>
                 </div>
                 <div class="flex justify-between pt-2.5 border-t border-slate-200 font-extrabold text-primary-dark text-base">
                   <span>Total Angsuran Bulanan</span>
                   <span id="simTotal">Rp 443.750 / bulan</span>
                 </div>
-                <p class="text-[10px] text-slate-400">*Biaya administrasi dibayarkan satu kali saat pencairan/pengajuan.</p>
+                <p class="text-[10px] text-slate-400">*Biaya admin murni dari lama tenor (bulan) × (Rp 1.000 admin + Rp 500 perawatan aplikasi).</p>
               </div>
               <div class="space-y-2.5">
                 <label class="text-xs font-bold text-slate-600 block">Unduh & Unggah Surat Pernyataan Peminjaman</label>
@@ -570,6 +619,15 @@
               </div>
             </div>
           </div>
+        </div>
+        <div class="card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-primary-dark">Struktur Organisasi Koperasi</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Susunan pengurus aktif yang diperbarui oleh Admin Koperasi.</p>
+            </div>
+          </div>
+          <div id="anggotaStrukturWrap"></div>
         </div>
       </section>
 
@@ -1078,26 +1136,15 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <label class="font-bold text-slate-600 block mb-1">Margin / Keuntungan Koperasi Internal (% / Tahun)</label>
+                <label class="font-bold text-slate-600 block mb-1">Margin / Keuntungan Koperasi Barang & Kendaraan (% / Tahun)</label>
                 <input type="number" step="0.1" id="paramRate" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
-                <p class="text-[10px] text-slate-400 mt-1">*Hanya digunakan di rumus internal, persentase tidak ditampilkan ke Anggota.</p>
+                <p class="text-[10px] text-slate-400 mt-1">*Khusus Pinjaman Uang tidak ada bunga tetap (keuntungan bebas/sukarela dari anggota).</p>
               </div>
               <div>
                 <label class="font-bold text-slate-600 block mb-1">Plafon Pinjaman Maksimal (Rp)</label>
                 <input type="number" step="500000" id="paramPlafon" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
               </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Biaya Admin — Pinjaman Uang (Rp)</label>
-                <input type="number" id="paramAdminUang" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Biaya Admin — Pinjaman Barang (Rp)</label>
-                <input type="number" id="paramAdminBarang" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Biaya Admin — Kendaraan (Rp)</label>
-                <input type="number" id="paramAdminKendaraan" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
-              </div>
+
               <div>
                 <label class="font-bold text-slate-600 block mb-1">Nominal Iuran Wajib Bulanan (Rp)</label>
                 <input type="number" id="paramIuranWajib" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
@@ -1139,6 +1186,48 @@
             <button type="button" onclick="resetDemoData()" class="w-full bg-white border border-rose-300 hover:bg-rose-50 text-rose-600 font-bold text-xs py-2.5 rounded-xl transition">
               ↺ Reset Semua Data ke Default
             </button>
+          </div>
+        </div>
+
+        <div class="card p-6 space-y-4">
+          <div>
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-primary-dark">Struktur Organisasi Koperasi</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Nama pengurus di bawah ini tersinkron ke halaman Admin, Ketua, dan Profil Anggota.</p>
+          </div>
+          <form onsubmit="saveStrukturOrganisasi(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label for="orgPembina" class="font-bold text-slate-600 block mb-1">Pembina</label>
+              <input type="text" id="orgPembina" placeholder="Nama Pembina" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
+            </div>
+            <div>
+              <label for="orgPengawas" class="font-bold text-slate-600 block mb-1">Pengawas</label>
+              <input type="text" id="orgPengawas" placeholder="Nama Pengawas" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
+            </div>
+            <div>
+              <label for="orgKetua" class="font-bold text-slate-600 block mb-1">Ketua</label>
+              <input type="text" id="orgKetua" placeholder="Nama Ketua" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
+            </div>
+            <div>
+              <label for="orgWakilKetua" class="font-bold text-slate-600 block mb-1">Wakil Ketua</label>
+              <input type="text" id="orgWakilKetua" placeholder="Nama Wakil Ketua" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
+            </div>
+            <div>
+              <label for="orgAdminKasir" class="font-bold text-slate-600 block mb-1">Admin / Kasir</label>
+              <input type="text" id="orgAdminKasir" placeholder="Nama Admin / Kasir" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
+            </div>
+            <div>
+              <label for="orgSekretaris" class="font-bold text-slate-600 block mb-1">Sekretaris</label>
+              <input type="text" id="orgSekretaris" placeholder="Nama Sekretaris" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 font-semibold" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end pt-1">
+              <button type="submit" class="bg-primary-dark hover:bg-primary-mid text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-sm transition">
+                💾 Simpan Struktur Organisasi
+              </button>
+            </div>
+          </form>
+          <div class="pt-3 border-t border-slate-100">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3">Pratinjau Bagan Organisasi</p>
+            <div id="adminStrukturWrap"></div>
           </div>
         </div>
       </section>
@@ -1240,9 +1329,11 @@
               <h3 class="text-base font-extrabold text-primary-dark">Riwayat Pengeluaran & Status Approval Ketua</h3>
               <p class="text-xs text-slate-400 mt-0.5">Catatan seluruh pengeluaran operasional dan gaji beserta status persetujuan Ketua Koperasi</p>
             </div>
-            <div class="flex gap-2">
-              <button onclick="exportLaporanExcel()" class="text-xs font-bold border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-lg">⬇ Export Excel</button>
-              <button onclick="window.print()" class="text-xs font-bold border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-lg">🖨 Cetak Laporan</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadLaporanLPJPdf('bulanan')" class="text-xs font-bold bg-primary-dark hover:bg-primary-mid text-white px-3 py-1.5 rounded-lg">📄 LPJ Bulanan (PDF)</button>
+              <button type="button" onclick="downloadLaporanLPJPdf('tahunan')" class="text-xs font-bold border border-emerald-700 text-primary-dark bg-mint-soft/70 hover:bg-mint-soft px-3 py-1.5 rounded-lg">📘 LPJ Tahunan (PDF)</button>
+              <button type="button" onclick="exportLaporanExcel()" class="text-xs font-bold border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-lg">⬇ Export Excel</button>
+              <button type="button" onclick="window.print()" class="text-xs font-bold border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-lg">🖨 Cetak Laporan</button>
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -1398,6 +1489,27 @@
             <h3 class="text-2xl font-extrabold text-rose-600 mt-2" id="kKpiPendingExp">0 Berkas</h3>
             <p class="text-[11px] text-slate-500 mt-1">Biaya operasional & gaji admin</p>
           </div>
+        </div>
+        <div class="card p-5 border-emerald-200 bg-mint-soft/30">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-primary-dark">Laporan Pertanggungjawaban (LPJ) Tersinkron</h3>
+              <p class="text-xs text-slate-600 mt-1" id="ketuaLpjSummaryText">Memuat ringkasan arus kas, simpanan, piutang macet &gt; 6 bulan, dan SHU dari Firebase...</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" onclick="downloadLaporanLPJPdf('bulanan')" class="text-xs font-bold bg-primary-dark hover:bg-primary-mid text-white px-4 py-2 rounded-xl transition">📄 Unduh LPJ Bulanan (PDF)</button>
+              <button type="button" onclick="downloadLaporanLPJPdf('tahunan')" class="text-xs font-bold border border-emerald-700 text-primary-dark bg-white hover:bg-mint-soft px-4 py-2 rounded-xl transition">📘 Unduh LPJ Tahunan (PDF)</button>
+            </div>
+          </div>
+        </div>
+        <div class="card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-primary-dark">Struktur Organisasi Koperasi</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Susunan pengurus tersinkron real-time dari Pengaturan Admin.</p>
+            </div>
+          </div>
+          <div id="ketuaStrukturWrap"></div>
         </div>
         <div class="card p-6 border-emerald-200">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1974,7 +2086,16 @@
       mutasiData: [],
       beritaData: [],
       koreksiData: [],
-      piutangMacetData: []
+      piutangMacetData: [],
+      arsipLpjData: [],
+      strukturOrganisasi: {
+        pembina: '',
+        pengawas: '',
+        ketua: '',
+        wakilKetua: '',
+        adminKasir: '',
+        sekretaris: ''
+      }
     };
 
     function loadState() {
@@ -1985,7 +2106,8 @@
           // Merge safely with defaults so missing keys never crash
           return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed, {
             params: Object.assign({}, DEFAULT_STATE.params, parsed.params || {}),
-            summary: Object.assign({}, DEFAULT_STATE.summary, parsed.summary || {})
+            summary: Object.assign({}, DEFAULT_STATE.summary, parsed.summary || {}),
+            strukturOrganisasi: Object.assign({}, DEFAULT_STATE.strukturOrganisasi, parsed.strukturOrganisasi || {})
           });
         }
       } catch (e) {}
@@ -2063,7 +2185,9 @@
           mutasiData: Array.isArray(remote.mutasiData) ? remote.mutasiData : (remote.mutasiData ? Object.values(remote.mutasiData) : state.mutasiData),
           beritaData: Array.isArray(remote.beritaData) ? remote.beritaData : (remote.beritaData ? Object.values(remote.beritaData) : state.beritaData),
           koreksiData: Array.isArray(remote.koreksiData) ? remote.koreksiData : (remote.koreksiData ? Object.values(remote.koreksiData) : (state.koreksiData || [])),
-          piutangMacetData: Array.isArray(remote.piutangMacetData) ? remote.piutangMacetData : (remote.piutangMacetData ? Object.values(remote.piutangMacetData) : (state.piutangMacetData || []))
+          piutangMacetData: Array.isArray(remote.piutangMacetData) ? remote.piutangMacetData : (remote.piutangMacetData ? Object.values(remote.piutangMacetData) : (state.piutangMacetData || [])),
+          arsipLpjData: Array.isArray(remote.arsipLpjData) ? remote.arsipLpjData : (remote.arsipLpjData ? Object.values(remote.arsipLpjData) : (state.arsipLpjData || [])),
+          strukturOrganisasi: Object.assign({}, DEFAULT_STATE.strukturOrganisasi, remote.strukturOrganisasi || {})
         };
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         refreshAllViews();
@@ -2363,21 +2487,36 @@
       const slider = document.getElementById('simNominal');
       slider.max = state.params.plafonMax;
       if (Number(slider.value) > state.params.plafonMax) slider.value = state.params.plafonMax;
-      document.getElementById('simRangeText').textContent = 'Rp 1.000.000 - ' + fmt(state.params.plafonMax);
-      document.getElementById('catAdminUang').textContent = 'Admin: ' + fmt(state.params.adminFees.Uang);
-      document.getElementById('catAdminBarang').textContent = 'Admin: ' + fmt(state.params.adminFees.Barang);
-      document.getElementById('catAdminKendaraan').textContent = 'Admin: ' + fmt(state.params.adminFees.Kendaraan);
-      const nom = Number(slider.value);
-      const pokok = Math.round(nom / selectedTenor);
-      const keuntungan = Math.round((nom * state.params.rateAnnual) / 12);
       const feeAdmBln = Number(state.params.feeAdminPerTx ?? 1000);
       const feeRwtBln = Number(state.params.feePerawatanPerTx ?? 500);
+      const feePerBln = feeAdmBln + feeRwtBln;
+      document.getElementById('simRangeText').textContent = 'Rp 1.000.000 - ' + fmt(state.params.plafonMax);
+      document.getElementById('catAdminUang').textContent = 'Admin: ' + fmt(feePerBln) + ' / bln tenor • Bunga Bebas';
+      document.getElementById('catAdminBarang').textContent = 'Admin: ' + fmt(feePerBln) + ' / bln tenor';
+      document.getElementById('catAdminKendaraan').textContent = 'Admin: ' + fmt(feePerBln) + ' / bln tenor';
+      const nom = Number(slider.value);
+      const pokok = Math.round(nom / selectedTenor);
+      const bebasWrap = document.getElementById('simKeuntunganBebasWrap');
+      const bebasInput = document.getElementById('simKeuntunganBebas');
+      const untungLabel = document.getElementById('simKeuntunganLabel');
+      let keuntungan = 0;
+      if (selectedKategori === 'Uang') {
+        if (bebasWrap) bebasWrap.classList.remove('hidden');
+        keuntungan = Math.max(0, Number((bebasInput && bebasInput.value) || 0));
+        if (untungLabel) untungLabel.textContent = 'Keuntungan Koperasi / bulan (Sukarela)';
+      } else {
+        if (bebasWrap) bebasWrap.classList.add('hidden');
+        keuntungan = Math.round((nom * state.params.rateAnnual) / 12);
+        if (untungLabel) untungLabel.textContent = 'Keuntungan Koperasi / bulan';
+      }
       const adminFee = selectedTenor * feeAdmBln;
       const rawatFee = selectedTenor * feeRwtBln;
       const totalBulanan = pokok + keuntungan;
       document.getElementById('simNominalText').textContent = fmt(nom);
       document.getElementById('simPokok').textContent = fmt(pokok) + ' / bulan';
-      document.getElementById('simKeuntungan').textContent = fmt(keuntungan) + ' / bulan';
+      document.getElementById('simKeuntungan').textContent = (selectedKategori === 'Uang' && keuntungan === 0)
+        ? 'Rp 0 (Sukarela / Bebas)'
+        : fmt(keuntungan) + ' / bulan';
       document.getElementById('simAdminLabel').textContent = `${selectedTenor} bln × (${fmt(feeAdmBln)} + ${fmt(feeRwtBln)})`;
       document.getElementById('simAdmin').textContent = `${fmt(adminFee + rawatFee)} (Admin ${fmt(adminFee)} + Perawatan ${fmt(rawatFee)})`;
       document.getElementById('simTotal').textContent = fmt(totalBulanan) + ' / bulan';
@@ -2393,7 +2532,9 @@
       const feeRwtBln = Number(state.params.feePerawatanPerTx ?? 500);
       const adminFee = selectedTenor * feeAdmBln;
       const rawatFee = selectedTenor * feeRwtBln;
-      const keuntungan = Math.round((nom * state.params.rateAnnual) / 12);
+      const keuntungan = selectedKategori === 'Uang'
+        ? Math.max(0, Number((document.getElementById('simKeuntunganBebas') && document.getElementById('simKeuntunganBebas').value) || 0))
+        : Math.round((nom * state.params.rateAnnual) / 12);
       const pokok = Math.round(nom / selectedTenor);
       const total = pokok + keuntungan;
       const nama = currentUserProfile.nama || 'Anggota';
@@ -2452,7 +2593,7 @@
       row('Nominal Pinjaman', fmt(nom));
       row('Tenor / Jangka Waktu', `${selectedTenor} Bulan`);
       row('Angsuran Pokok / Bulan', fmt(pokok));
-      row('Keuntungan Koperasi / Bulan', fmt(keuntungan));
+      row(selectedKategori === 'Uang' ? 'Keuntungan Koperasi / Bulan (Sukarela)' : 'Keuntungan Koperasi / Bulan', selectedKategori === 'Uang' && keuntungan === 0 ? 'Rp 0 (Sukarela / Bebas)' : fmt(keuntungan));
       row('Total Angsuran / Bulan', fmt(total));
       row('Biaya Admin (Tenor x ' + fmt(feeAdmBln) + ')', fmt(adminFee));
       row('Biaya Perawatan App (Tenor x ' + fmt(feeRwtBln) + ')', fmt(rawatFee));
@@ -2493,6 +2634,9 @@
       const nama = currentUserProfile.nama || 'Anggota';
       const noAng = currentUserProfile.no_anggota || '-';
       const rating = Number(currentUserProfile.rating || 4.5);
+      const keuntunganSukarela = selectedKategori === 'Uang'
+        ? Math.max(0, Number((document.getElementById('simKeuntunganBebas') && document.getElementById('simKeuntunganBebas').value) || 0))
+        : Math.round((nom * state.params.rateAnnual) / 12);
       state.antreanData.unshift({
         idPinjaman: 'LN-' + String(Date.now()).slice(-4) + Math.floor(Math.random() * 10),
         uid: currentUserProfile.uid || null,
@@ -2502,6 +2646,7 @@
         jenisLabel: `${icon} Pinjaman ${selectedKategori}`,
         nominal: nom,
         tenor: selectedTenor,
+        keuntunganSukarela: keuntunganSukarela,
         rating: rating,
         admin: 'Baru Masuk',
         ketua: 'Menunggu',
@@ -3222,9 +3367,6 @@
     function renderAdminPengaturan() {
       document.getElementById('paramRate').value = (state.params.rateAnnual * 100).toFixed(1);
       document.getElementById('paramPlafon').value = state.params.plafonMax;
-      document.getElementById('paramAdminUang').value = state.params.adminFees.Uang;
-      document.getElementById('paramAdminBarang').value = state.params.adminFees.Barang;
-      document.getElementById('paramAdminKendaraan').value = state.params.adminFees.Kendaraan;
       document.getElementById('paramIuranWajib').value = state.params.iuranWajib;
       document.getElementById('paramFeeAdmin').value = state.params.feeAdminPerTx;
       document.getElementById('paramFeePerawatan').value = state.params.feePerawatanPerTx ?? 500;
@@ -3234,9 +3376,6 @@
       e.preventDefault();
       state.params.rateAnnual = Number(document.getElementById('paramRate').value || 6.5) / 100;
       state.params.plafonMax = Number(document.getElementById('paramPlafon').value || 10000000);
-      state.params.adminFees.Uang = Number(document.getElementById('paramAdminUang').value || 5000);
-      state.params.adminFees.Barang = Number(document.getElementById('paramAdminBarang').value || 5000);
-      state.params.adminFees.Kendaraan = Number(document.getElementById('paramAdminKendaraan').value || 15000);
       state.params.iuranWajib = Number(document.getElementById('paramIuranWajib').value || 100000);
       state.params.feeAdminPerTx = Number(document.getElementById('paramFeeAdmin').value || 1000);
       state.params.feePerawatanPerTx = Number(document.getElementById('paramFeePerawatan').value ?? 500);
@@ -3257,6 +3396,17 @@
     }
     function executeTutupBuku() {
       closeModal('modalTutupBuku');
+      if (!Array.isArray(state.arsipLpjData)) state.arsipLpjData = [];
+      state.arsipLpjData.unshift({
+        tgl: todayLabel(),
+        kasTersedia: Number(state.summary.kasTersedia || 0),
+        danaMasuk: Number(state.summary.danaMasukBulanIni || 0),
+        danaKeluar: Number(state.summary.danaKeluarBulanIni || 0),
+        jmlIuran: Number(state.summary.baseVerifiedIuran || 0),
+        jmlAngsuran: Number(state.summary.baseVerifiedAngsuran || 0),
+        gajiAdmin: Number(state.summary.alokasiGajiAdmin || 0),
+        perawatanApp: Number(state.summary.alokasiPerawatanApp || 0)
+      });
       state.summary.danaMasukBulanIni = 0;
       state.summary.danaKeluarBulanIni = 0;
       state.summary.baseVerifiedIuran = 0;
@@ -3275,7 +3425,7 @@
         nominal: 0,
         tipe: 'in'
       });
-      saveState({ summary: state.summary, mutasiData: state.mutasiData });
+      saveState({ summary: state.summary, mutasiData: state.mutasiData, arsipLpjData: state.arsipLpjData });
       refreshAllViews();
       showToast('Tutup buku bulanan selesai! Hitungan gaji admin & perawatan aplikasi mulai dari 0.');
     }
@@ -3396,7 +3546,15 @@
       document.getElementById('ketuaPageSubtitle').textContent = titles[tab][1];
     }
 
+    function renderKetuaLpjSummary() {
+      const el = document.getElementById('ketuaLpjSummaryText');
+      if (!el) return;
+      const macetList = (state.piutangMacetData || []).filter(m => Number(m.bulanMenunggak || 0) > 6);
+      const totMacet = macetList.reduce((s, m) => s + Number(m.sisaPokok || 0), 0);
+      el.textContent = `Kas Masuk: ${fmt(state.summary.danaMasukBulanIni || 0)} • Kas Keluar: ${fmt(state.summary.danaKeluarBulanIni || 0)} • Kas Tersedia: ${fmt(state.summary.kasTersedia || 0)} • Piutang > 6 Bln: ${fmt(totMacet)} (${macetList.length} org).`;
+    }
     function renderKetuaAll() {
+      renderKetuaLpjSummary();
       const aset = state.summary.kasTersedia + state.summary.piutangBerjalan;
       const pendingPinj = state.antreanData.filter(a => a.ketua === 'Menunggu' && a.admin === 'Disetujui');
       const pendingTx = state.adminTxData.filter(t => t.statusKetua === 'Menunggu Ketua' && (t.statusAdmin || 'Menunggu') !== 'Ditolak');
@@ -3589,6 +3747,7 @@
       renderAdminDashboard(); renderAdminPinjaman(); renderAdminTx(); renderAdminAnggota(); renderAdminPengaturan(); renderAdminLaporan(); renderAdminBerita();
       renderKetuaAll();
       renderPiutangTidakTertagih();
+      renderStrukturOrganisasi();
       if (!document.getElementById('atab-dashboard').classList.contains('hidden') && !document.getElementById('adminShell').classList.contains('hidden')) initOrUpdateCashflowChart();
     }
 
@@ -4466,6 +4625,193 @@
       downloadListPdf('RIWAYAT PENGAJUAN PINJAMAN', rows, `Riwayat_Pinjaman_${noAng || 'Anggota'}.pdf`);
     }
 
+    function downloadLaporanLPJPdf(mode) {
+      const JsPDF = getJsPdf();
+      if (!JsPDF) { showToast('Library PDF belum termuat (periksa koneksi internet).'); return; }
+      const isTahunan = mode === 'tahunan';
+      const doc = new JsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+      const kop = (state.params.namaKoperasi || 'KoperasiKu').toUpperCase();
+      const tgl = todayLabel();
+      const feeAdm = Number(state.params.feeAdminPerTx ?? 1000);
+      const feeRwt = Number(state.params.feePerawatanPerTx ?? 500);
+      const nIur = Number(state.summary.baseVerifiedIuran || 0);
+      const nAng = Number(state.summary.baseVerifiedAngsuran || 0);
+      const rawAdmIur = Number(state.summary.alokasiAdminIuran || 0);
+      const rawRwtIur = Number(state.summary.alokasiRawatIuran || 0);
+      const rawAdmAng = Number(state.summary.alokasiAdminAngs || 0);
+      const rawRwtAng = Number(state.summary.alokasiRawatAngs || 0);
+      const admIur = (rawAdmIur > 0 || nIur === 0) ? rawAdmIur : (nIur * feeAdm);
+      const rwtIur = (rawRwtIur > 0 || nIur === 0) ? rawRwtIur : (nIur * feeRwt);
+      const admAng = (rawAdmAng > 0 || nAng === 0) ? rawAdmAng : (nAng * feeAdm);
+      const rwtAng = (rawRwtAng > 0 || nAng === 0) ? rawRwtAng : (nAng * feeRwt);
+      const totAdm = Number(state.summary.alokasiGajiAdmin || 0) > 0 ? Number(state.summary.alokasiGajiAdmin) : (admIur + admAng);
+      const totRwt = Number(state.summary.alokasiPerawatanApp || 0) > 0 ? Number(state.summary.alokasiPerawatanApp) : (rwtIur + rwtAng);
+
+      const kasMasuk = Number(state.summary.danaMasukBulanIni || 0);
+      const kasKeluar = Number(state.summary.danaKeluarBulanIni || 0);
+      const kasTersedia = Number(state.summary.kasTersedia || 0);
+      const totalAset = Number(state.summary.totalAset || 0);
+      const totAnggota = (state.anggotaData || []).length;
+      const totPokok = (state.anggotaData || []).reduce((s, a) => s + Number(a.pokok || 0), 0);
+      const totWajib = (state.anggotaData || []).reduce((s, a) => s + Number(a.wajib || 0), 0);
+      const totSukarela = (state.anggotaData || []).reduce((s, a) => s + Number(a.sukarela || 0), 0);
+      const macetList = (state.piutangMacetData || []).filter(m => Number(m.bulanMenunggak || 0) > 6);
+      const totMacet = macetList.reduce((s, m) => s + Number(m.sisaPokok || 0), 0);
+      const expApproved = (state.pengeluaranData || []).filter(x => x.status === 'Disetujui Ketua');
+      const totExpApproved = expApproved.reduce((s, x) => s + Number(x.nominal || 0), 0);
+      const totExpAll = (state.pengeluaranData || []).reduce((s, x) => s + Number(x.nominal || 0), 0);
+      const shuBersih = (kasMasuk + totAdm + totRwt) - totExpApproved;
+      const piutangBerjalan = Math.max(0, totalAset - kasTersedia);
+      const nplRatio = piutangBerjalan > 0 ? ((totMacet / piutangBerjalan) * 100).toFixed(1) : '0.0';
+      const kepatuhanWajib = totAnggota > 0 ? Math.min(100, Math.round((Number(state.summary.sudahBayarWajib || 0) / totAnggota) * 100)) : 0;
+
+      // Header
+      doc.setFillColor(20, 67, 42);
+      doc.rect(0, 0, 210, 30, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text(kop, 15, 13);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(isTahunan ? 'LAPORAN PERTANGGUNGJAWABAN TAHUNAN (RAT)' : 'LAPORAN PERTANGGUNGJAWABAN BULANAN', 15, 20);
+      doc.setFontSize(8.5);
+      doc.text(`Tanggal Tarik Data: ${tgl}  •  Sumber: Aplikasi KoperasiKu (Tersinkron Firebase)`, 15, 25.5);
+
+      let y = 39;
+      const ensurePage = (need) => {
+        if (y + need > 276) { doc.addPage(); y = 18; }
+      };
+      const section = (title) => {
+        ensurePage(16);
+        doc.setFillColor(228, 244, 233);
+        doc.rect(15, y - 4.5, 180, 7.5, 'F');
+        doc.setTextColor(20, 67, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text(title, 18, y + 0.5);
+        y += 8.5;
+      };
+      const kv = (label, val, bold) => {
+        ensurePage(7);
+        doc.setFont('helvetica', bold ? 'bold' : 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(bold ? 20 : 51, bold ? 67 : 65, bold ? 42 : 85);
+        doc.text(label, 18, y);
+        doc.text(String(val), 192, y, { align: 'right' });
+        doc.setDrawColor(232, 240, 235);
+        doc.line(18, y + 1.8, 192, y + 1.8);
+        y += 6.2;
+      };
+
+      if (!isTahunan) {
+        section('1. ARUS KAS BULANAN (CASH FLOW)');
+        kv('Arus Kas Masuk Periode Ini', fmt(kasMasuk));
+        kv('Arus Kas Keluar Periode Ini', fmt(kasKeluar));
+        kv('Perubahan Kas Bersih (Masuk - Keluar)', fmt(kasMasuk - kasKeluar), true);
+        kv('Saldo Kas Tersedia Saat Ini (Liquid)', fmt(kasTersedia), true);
+        kv('Total Aset Koperasi (Kas + Piutang Berjalan)', fmt(totalAset));
+
+        y += 3;
+        section('2. REKAP SIMPANAN ANGGOTA & POTONGAN BIAYA');
+        kv('Total Anggota Terdaftar (Firebase)', `${totAnggota} Orang`);
+        kv('Total Simpanan Pokok', fmt(totPokok));
+        kv('Total Simpanan Wajib', fmt(totWajib));
+        kv('Total Simpanan Sukarela', fmt(totSukarela));
+        kv('Transaksi Iuran Terverifikasi', `${nIur} Tx`);
+        kv(`Alokasi Gaji Admin Iuran (${fmt(feeAdm)}/tx)`, fmt(admIur));
+        kv(`Alokasi Perawatan App Iuran (${fmt(feeRwt)}/tx)`, fmt(rwtIur));
+        kv('Total Simpanan Anggota (Pokok + Wajib + Sukarela)', fmt(totPokok + totWajib + totSukarela), true);
+
+        y += 3;
+        section('3. PINJAMAN, ANGSURAN & BIAYA TENOR');
+        kv('Transaksi Angsuran Terverifikasi', `${nAng} Tx`);
+        kv(`Alokasi Gaji Admin Angsuran (tenor × ${fmt(feeAdm)})`, fmt(admAng));
+        kv(`Alokasi Perawatan App Angsuran (tenor × ${fmt(feeRwt)})`, fmt(rwtAng));
+        kv('Total Akumulasi Gaji Admin (Siap/Terbayar)', fmt(totAdm), true);
+        kv('Total Akumulasi Perawatan Aplikasi', fmt(totRwt), true);
+        kv('Catatan Pinjaman Uang', 'Tanpa bunga tetap (sukarela/bebas)');
+
+        y += 3;
+        section('4. REKAP PENGELUARAN OPERASIONAL');
+        kv('Total Pengeluaran Tercatat', fmt(totExpAll));
+        kv('Total Pengeluaran Disetujui Ketua', fmt(totExpApproved), true);
+        (state.pengeluaranData || []).slice(0, 6).forEach(x => {
+          kv(`${x.tgl} • ${x.kategori} (${x.status})`, fmt(x.nominal));
+        });
+
+        y += 3;
+        section('5. POTENSI PIUTANG TIDAK TERTAGIH (> 6 BULAN)');
+        kv('Jumlah Anggota Menunggak > 6 Bulan', `${macetList.length} Orang`);
+        kv('Total Sisa Pokok Menunggak > 6 Bulan', fmt(totMacet), true);
+        macetList.slice(0, 8).forEach(m => {
+          kv(`${m.noAnggota || '-'} • ${m.nama || '-'} (${m.bulanMenunggak} bln)`, fmt(m.sisaPokok));
+        });
+      } else {
+        section('1. NERACA KEUANGAN RINGKAS');
+        kv('ASET — Kas Tersedia (Liquid)', fmt(kasTersedia));
+        kv('ASET — Estimasi Piutang Pinjaman Berjalan', fmt(piutangBerjalan));
+        kv('ASET — Catatan Piutang Macet (> 6 Bulan)', fmt(totMacet));
+        kv('TOTAL ASET KOPERASI', fmt(totalAset), true);
+        kv('MODAL — Simpanan Pokok Anggota', fmt(totPokok));
+        kv('MODAL — Simpanan Wajib Anggota', fmt(totWajib));
+        kv('MODAL — Simpanan Sukarela Anggota', fmt(totSukarela));
+        kv('TOTAL SIMPANAN ANGGOTA', fmt(totPokok + totWajib + totSukarela), true);
+
+        y += 3;
+        section('2. PERHITUNGAN HASIL USAHA (PHU / SHU)');
+        kv('Arus Kas Masuk (Tercatat di Aplikasi)', fmt(kasMasuk));
+        kv('Akumulasi Alokasi Admin (Iuran + Tenor Angsuran)', fmt(totAdm));
+        kv('Akumulasi Alokasi Perawatan Aplikasi', fmt(totRwt));
+        kv('Total Pengeluaran Disetujui Ketua', fmt(totExpApproved));
+        kv('Estimasi Selisih Usaha / SHU Bersih', fmt(shuBersih), true);
+
+        y += 3;
+        section('3. RENCANA PEMBAGIAN SHU (SESUAI AD/ART RAT)');
+        kv('Dana Cadangan Koperasi', '[Diisi % saat RAT]');
+        kv('Jasa Modal (Proporsi Simpanan)', '[Diisi % saat RAT]');
+        kv('Jasa Usaha (Proporsi Transaksi Pinjaman)', '[Diisi % saat RAT]');
+        kv('Dana Pengurus, Pengawas & Pendidikan', '[Diisi % saat RAT]');
+
+        y += 3;
+        section('4. INDIKATOR KESEHATAN & PIUTANG MACET (> 6 BULAN)');
+        kv('Total Anggota Aktif', `${totAnggota} Orang`);
+        kv('Tingkat Kepatuhan Iuran Wajib Periode Ini', `${kepatuhanWajib}%`);
+        kv('Potensi Piutang Macet (> 6 Bulan)', `${fmt(totMacet)} (${macetList.length} org)`);
+        kv('Rasio NPL terhadap Piutang Berjalan', `${nplRatio}%`, true);
+      }
+
+      // Signature block
+      ensurePage(42);
+      y += 10;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(30, 41, 59);
+      doc.text(`Dicetak dari KoperasiKu, ${tgl}`, 15, y);
+      y += 8;
+      if (isTahunan) {
+        doc.text('Admin / Bendahara', 35, y, { align: 'center' });
+        doc.text('Ketua Koperasi', 105, y, { align: 'center' });
+        doc.text('Pengawas / RAT', 175, y, { align: 'center' });
+        y += 22;
+        doc.setFont('helvetica', 'bold');
+        doc.text('( ........................ )', 35, y, { align: 'center' });
+        doc.text('( ........................ )', 105, y, { align: 'center' });
+        doc.text('( ........................ )', 175, y, { align: 'center' });
+      } else {
+        doc.text('Disusun oleh, Admin / Bendahara', 55, y, { align: 'center' });
+        doc.text('Diperiksa & Disetujui, Ketua Koperasi', 155, y, { align: 'center' });
+        y += 22;
+        doc.setFont('helvetica', 'bold');
+        doc.text('( ........................ )', 55, y, { align: 'center' });
+        doc.text('( ........................ )', 155, y, { align: 'center' });
+      }
+
+      const fname = `LPJ_${isTahunan ? 'Tahunan' : 'Bulanan'}_${(state.params.namaKoperasi || 'KoperasiKu').replace(/\s+/g, '_')}_${tgl.replace(/\s+/g, '_')}.pdf`;
+      doc.save(fname);
+      showToast(`LPJ ${isTahunan ? 'Tahunan' : 'Bulanan'} (PDF) berhasil diunduh!`);
+    }
+
     window.updateAngsuranBreakdown = updateAngsuranBreakdown;
     window.openKwitansiTx = openKwitansiTx;
     window.openKwitansiExp = openKwitansiExp;
@@ -4476,6 +4822,70 @@
     window.downloadRiwayatIuranPdf = downloadRiwayatIuranPdf;
     window.downloadRiwayatAngsuranPdf = downloadRiwayatAngsuranPdf;
     window.downloadRiwayatPinjamanPdf = downloadRiwayatPinjamanPdf;
+    function buildStrukturHtml(org) {
+      const box = (role, name, tone) => `
+        <div class="rounded-xl border ${tone} p-3 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${role}</p>
+          <p class="text-xs font-extrabold text-primary-dark mt-1">${name ? name : '— Belum diisi —'}</p>
+        </div>`;
+      return `
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+            ${box('Pembina', org.pembina, 'border-emerald-300 bg-mint-soft/50')}
+            ${box('Pengawas', org.pengawas, 'border-emerald-300 bg-mint-soft/50')}
+          </div>
+          <div class="flex justify-center"><span class="text-emerald-700 text-xs font-bold leading-none">▼</span></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+            ${box('Ketua', org.ketua, 'border-primary-dark/40 bg-white shadow-sm')}
+            ${box('Wakil Ketua', org.wakilKetua, 'border-slate-200 bg-slate-50/70')}
+          </div>
+          <div class="flex justify-center"><span class="text-emerald-700 text-xs font-bold leading-none">▼</span></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+            ${box('Admin / Kasir', org.adminKasir, 'border-slate-200 bg-white')}
+            ${box('Sekretaris', org.sekretaris, 'border-slate-200 bg-white')}
+          </div>
+        </div>`;
+    }
+
+    function renderStrukturOrganisasi() {
+      const org = Object.assign({}, DEFAULT_STATE.strukturOrganisasi, state.strukturOrganisasi || {});
+      const markup = buildStrukturHtml(org);
+      ['adminStrukturWrap', 'ketuaStrukturWrap', 'anggotaStrukturWrap'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = markup;
+      });
+      const map = {
+        orgPembina: 'pembina',
+        orgPengawas: 'pengawas',
+        orgKetua: 'ketua',
+        orgWakilKetua: 'wakilKetua',
+        orgAdminKasir: 'adminKasir',
+        orgSekretaris: 'sekretaris'
+      };
+      Object.entries(map).forEach(([elId, key]) => {
+        const inp = document.getElementById(elId);
+        if (inp && document.activeElement !== inp) inp.value = org[key] || '';
+      });
+    }
+
+    function saveStrukturOrganisasi(e) {
+      e.preventDefault();
+      state.strukturOrganisasi = {
+        pembina: (document.getElementById('orgPembina').value || '').trim(),
+        pengawas: (document.getElementById('orgPengawas').value || '').trim(),
+        ketua: (document.getElementById('orgKetua').value || '').trim(),
+        wakilKetua: (document.getElementById('orgWakilKetua').value || '').trim(),
+        adminKasir: (document.getElementById('orgAdminKasir').value || '').trim(),
+        sekretaris: (document.getElementById('orgSekretaris').value || '').trim()
+      };
+      saveState({ strukturOrganisasi: state.strukturOrganisasi });
+      renderStrukturOrganisasi();
+      showToast('Struktur organisasi berhasil disimpan & disinkronkan!');
+    }
+
+    window.downloadLaporanLPJPdf = downloadLaporanLPJPdf;
+    window.saveStrukturOrganisasi = saveStrukturOrganisasi;
+    window.renderStrukturOrganisasi = renderStrukturOrganisasi;
 
     refreshAllViews();
   </script>
